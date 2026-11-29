@@ -1,20 +1,23 @@
 // Project: Inkwell
 // Location: backend/server.ts
 // Purpose: The starting point of the Inkwell backend. It creates the server,
-// adds security headers (helmet), allows the website to talk to it (CORS),
-// reads JSON and cookies (and keeps the exact raw bytes of each request, which
-// payment webhooks need for their signature check), applies the rate limits,
+// adds security headers (helmet), allows only the Inkwell website(s) to talk to
+// it (CORS), writes a log line for every request, reads JSON and cookies (and
+// keeps the exact raw bytes of each request, which payment webhooks need for
+// their signature check), applies the rate limits and the maintenance gate,
 // connects the routes, and starts listening. The health check and the payment
-// webhook are connected BEFORE the rate limit, so they are never blocked. The
-// specific admin routes are connected BEFORE the general admin route. Every 10
-// minutes it lifts expired suspensions and marks expired memberships. Fatal
-// unexpected errors are logged.
+// webhook are connected BEFORE the rate limit and the gate, so they are never
+// blocked. The specific admin routes are connected BEFORE the general admin
+// route. Every 10 minutes it lifts expired suspensions and marks expired
+// memberships. When the host asks it to stop (SIGTERM), it finishes the
+// requests in progress and closes the database connection cleanly.
 
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import { env } from "./config/env";
+import { prisma } from "./config/prisma";
 import { healthRouter } from "./routes/health.routes";
 import { authRouter } from "./routes/auth.routes";
 import { accountRouter } from "./routes/account.routes";
@@ -26,6 +29,8 @@ import { adminModerationRouter } from "./routes/adminModeration.routes";
 import { adminPaymentsRouter } from "./routes/adminPayments.routes";
 import { adminChallengesRouter } from "./routes/adminChallenges.routes";
 import { adminDashboardRouter } from "./routes/adminDashboard.routes";
+import { adminDirectoryRouter } from "./routes/adminDirectory.routes";
+import { siteRouter, adminSiteRouter } from "./routes/site.routes";
 import { adRouter } from "./routes/ad.routes";
 import { reportRouter } from "./routes/report.routes";
 import { featuredRouter } from "./routes/featured.routes";
@@ -49,12 +54,16 @@ import { seriesRouter } from "./routes/series.routes";
 import { engagementRouter } from "./routes/engagement.routes";
 import { preferencesRouter } from "./routes/preferences.routes";
 import { challengeRouter } from "./routes/challenge.routes";
+import { uploadRouter } from "./routes/upload.routes";
+import { creatorRouter } from "./routes/creator.routes";
+import { maintenanceGate } from "./middleware/maintenance";
 import {
   apiLimiter,
   loginLimiter,
   passwordResetLimiter,
   registerLimiter,
 } from "./middleware/rateLimit";
+import { requestLogger } from "./middleware/requestLogger";
 import { liftExpiredSuspensions } from "./services/moderation.service";
 import { expireMemberships } from "./services/catalog.service";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
@@ -69,7 +78,20 @@ if (env.NODE_ENV === "production") {
 }
 
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
-app.use(cors({ origin: env.FRONTEND_URL, credentials: true }));
+
+// Only the Inkwell website(s) may call the backend from a browser. Requests with
+// no origin (the mobile app, Postman, the host's health check) are allowed.
+const allowedOrigins = new Set(env.ALLOWED_ORIGINS);
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      callback(null, !origin || allowedOrigins.has(origin));
+    },
+    credentials: true,
+  })
+);
+
+app.use(requestLogger);
 app.use(
   express.json({
     limit: "1mb",
@@ -80,19 +102,22 @@ app.use(
 );
 app.use(cookieParser());
 
-// These two are never rate limited: uptime checks, and Paystack's own servers.
+// These two are never rate limited or blocked: uptime checks, and Paystack's own
+// servers.
 app.use("/api/health", healthRouter);
 app.use("/api/webhooks", webhookRouter);
 
-// Everything below is rate limited.
+// Everything below is rate limited, and stops for non-admins in maintenance mode.
 app.use("/api", apiLimiter);
 app.use("/api/auth/login", loginLimiter);
 app.use("/api/auth/register", registerLimiter);
 app.use("/api/account/forgot-password", passwordResetLimiter);
 app.use("/api/account/reset-password", passwordResetLimiter);
+app.use("/api", maintenanceGate);
 
 app.use("/api/auth", authRouter);
 app.use("/api/account", accountRouter);
+app.use("/api/site", siteRouter);
 app.use("/api/writer", writerRouter);
 app.use("/api/admin/writers", adminWritersRouter);
 app.use("/api/admin/ads", adminAdsRouter);
@@ -100,6 +125,8 @@ app.use("/api/admin/moderation", adminModerationRouter);
 app.use("/api/admin/payments", adminPaymentsRouter);
 app.use("/api/admin/challenges", adminChallengesRouter);
 app.use("/api/admin/dashboard", adminDashboardRouter);
+app.use("/api/admin/directory", adminDirectoryRouter);
+app.use("/api/admin/site", adminSiteRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/ads", adRouter);
 app.use("/api/reports", reportRouter);
@@ -126,6 +153,8 @@ app.use("/api/series", seriesRouter);
 app.use("/api/engagement", engagementRouter);
 app.use("/api/preferences", preferencesRouter);
 app.use("/api/challenges", challengeRouter);
+app.use("/api/uploads", uploadRouter);
+app.use("/api/creator", creatorRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
@@ -163,7 +192,9 @@ process.on("uncaughtException", (error) => {
   process.exit(1);
 });
 
-app.listen(env.PORT, () => {
+let sweepTimer: NodeJS.Timeout | undefined;
+
+const server = app.listen(env.PORT, () => {
   console.log(`Inkwell backend running at http://localhost:${env.PORT}`);
   if (env.PAYMENTS_SANDBOX) {
     console.log(
@@ -171,10 +202,31 @@ app.listen(env.PORT, () => {
     );
   }
   void runSweeps();
-  setInterval(() => {
+  sweepTimer = setInterval(() => {
     void runSweeps();
   }, 10 * 60 * 1000);
 });
+
+// When the host (or you, with Ctrl + C) asks the server to stop, finish the
+// requests in progress, close the database connection, and exit. If that takes
+// longer than 10 seconds, stop anyway.
+let shuttingDown = false;
+
+function shutdown(signal: string): void {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log(`${signal} received, shutting down`);
+
+  if (sweepTimer) clearInterval(sweepTimer);
+  setTimeout(() => process.exit(1), 10_000).unref();
+
+  server.close(() => {
+    void prisma.$disconnect().finally(() => process.exit(0));
+  });
+}
+
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));
 
 // Location: backend/server.ts
 // End of file: server.ts

@@ -1,10 +1,12 @@
+// Project: Inkwell
 // Location: backend/services/chapter.service.ts
 // Purpose: The real work for chapters: creating, editing and deleting a
 // chapter (writers only, on their own stories) and reading a chapter. Reading
 // checks that the story is visible, that members-only chapters are only shown
-// to members, adds to the story's view count, and returns the previous and next
-// chapters. Chapter numbers are given automatically (1, 2, 3 ...). When a
-// chapter goes live in a published story, the writer's followers are notified.
+// to members, counts ONE view per reader per day (refreshing adds nothing), and
+// returns the previous and next chapters. Chapter numbers are given
+// automatically (1, 2, 3 ...). When a chapter goes live in a published story,
+// the writer's followers are notified.
 
 import { Prisma } from "@prisma/client";
 import type { ChapterStatus } from "@prisma/client";
@@ -24,6 +26,7 @@ import {
   isOwnerOrAdmin,
   publishDueChapters,
 } from "./storyAccess.service";
+import { recordStoryView } from "./view.service";
 
 const chapterSelect = {
   id: true,
@@ -235,10 +238,12 @@ export async function deleteChapter(user: AuthUser, chapterId: string) {
   return { message: "Chapter deleted", chapterId };
 }
 
+// visitorKey identifies the reader for view counting (see utils/visitor.ts).
 export async function getChapterForReading(
   slug: string,
   number: number,
-  viewer: AuthUser | null
+  viewer: AuthUser | null,
+  visitorKey: string
 ) {
   await publishDueChapters();
 
@@ -277,12 +282,14 @@ export async function getChapterForReading(
     }
   }
 
-  // Count a view, except when the author reads their own work.
+  // Count a view (once per reader per day), except when the author reads their
+  // own work. A problem here must never stop the chapter from loading.
   if (!viewer || viewer.id !== story.authorId) {
-    await prisma.story.update({
-      where: { id: story.id },
-      data: { viewCount: { increment: 1 } },
-    });
+    try {
+      await recordStoryView(story.id, visitorKey);
+    } catch (error) {
+      console.error("Could not count a story view", error);
+    }
   }
 
   const published = { storyId: story.id, status: "PUBLISHED" as const };

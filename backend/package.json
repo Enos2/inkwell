@@ -7,7 +7,9 @@
     "test": "vitest run",
     "dev": "tsx watch server.ts",
     "build": "tsc",
-    "start": "node dist/server.js"
+    "start": "node dist/server.js",
+    "seed": "tsx prisma/seed.ts",
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [],
   "type": "commonjs",
@@ -38,5 +40,8 @@
     "prisma@6.19.3": true,
     "@prisma/engines@6.19.3": true,
     "@prisma/client@6.19.3": true
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

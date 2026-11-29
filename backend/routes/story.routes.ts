@@ -2,11 +2,12 @@
 // Location: backend/routes/story.routes.ts
 // Purpose: The story addresses under /api/stories and /api/tags. Anyone can
 // browse and read published stories (stories of banned or suspended writers
-// look "not found"). Writers create and manage their own stories and add
-// chapters. The address "/mine" is placed before "/:slug" so it is not
-// mistaken for a story name.
+// look "not found"). Reading a chapter counts one view per reader per day.
+// Writers create and manage their own stories and add chapters. The address
+// "/mine" is placed before "/:slug" so it is not mistaken for a story name.
 
 import { Router } from "express";
+import { env } from "../config/env";
 import {
   chapterReadParamsSchema,
   createStorySchema,
@@ -38,6 +39,7 @@ import {
   optionalAuthenticate,
 } from "../middleware/optionalAuth";
 import { hideIfAuthorBlockedBySlug } from "../middleware/storyVisibility";
+import { visitorKeyFor } from "../utils/visitor";
 import { asyncHandler } from "../utils/asyncHandler";
 
 export const storyRouter = Router();
@@ -80,14 +82,21 @@ storyRouter.get(
   })
 );
 
-// Read one chapter.
+// Read one chapter. The reader's key makes sure refreshing does not add views.
 storyRouter.get(
   "/:slug/chapters/:number",
   optionalAuthenticate,
   hideIfAuthorBlockedBySlug,
   asyncHandler(async (req, res) => {
     const { slug, number } = chapterReadParamsSchema.parse(req.params);
-    res.json(await getChapterForReading(slug, number, getOptionalUser(res)));
+    const viewer = getOptionalUser(res);
+    const visitorKey = visitorKeyFor({
+      userId: viewer ? viewer.id : null,
+      ip: req.ip,
+      userAgent: req.get("user-agent"),
+      salt: env.JWT_SECRET,
+    });
+    res.json(await getChapterForReading(slug, number, viewer, visitorKey));
   })
 );
 
