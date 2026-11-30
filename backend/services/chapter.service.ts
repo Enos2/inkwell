@@ -1,12 +1,13 @@
 // Project: Inkwell
 // Location: backend/services/chapter.service.ts
-// Purpose: The real work for chapters: creating, editing and deleting a
-// chapter (writers only, on their own stories) and reading a chapter. Reading
-// checks that the story is visible, that members-only chapters are only shown
-// to members, counts ONE view per reader per day (refreshing adds nothing), and
-// returns the previous and next chapters. Chapter numbers are given
-// automatically (1, 2, 3 ...). When a chapter goes live in a published story,
-// the writer's followers are notified.
+// Purpose: The real work for chapters: creating, editing and deleting a chapter
+// and reading a chapter. Reading checks that the story is visible, that
+// members-only chapters are only shown to members, counts ONE view per reader
+// per day (refreshing adds nothing), and returns the previous and next
+// chapters. Chapter numbers are given automatically (1, 2, 3 ...). The writer of
+// a story and its accepted co-authors can add, edit and delete its chapters.
+// When a chapter goes live in a published story, the followers of the story's
+// writer are notified.
 
 import { Prisma } from "@prisma/client";
 import type { ChapterStatus } from "@prisma/client";
@@ -19,9 +20,9 @@ import type {
   UpdateChapterInput,
 } from "../validators/chapter.validator";
 import { notifyFollowersOfChapter } from "./notification.service";
+import { canEditStory, findEditableStory } from "./collaborator.service";
 import {
   assertCanView,
-  findOwnedStory,
   hasActiveMembership,
   isOwnerOrAdmin,
   publishDueChapters,
@@ -103,7 +104,7 @@ export async function createChapter(
   storyId: string,
   input: CreateChapterInput
 ) {
-  const story = await findOwnedStory(user, storyId);
+  const story = await findEditableStory(user, storyId);
 
   const fields = resolvePublishFields(
     input.status,
@@ -149,7 +150,7 @@ export async function createChapter(
 
   if (chapter.status === "PUBLISHED" && story.status === "PUBLISHED") {
     await notifyFollowersOfChapter({
-      authorId: user.id,
+      authorId: story.authorId,
       story: { title: story.title, slug: story.slug },
       chapter: { number: chapter.number, title: chapter.title },
     });
@@ -158,7 +159,8 @@ export async function createChapter(
   return withEmbed(chapter);
 }
 
-async function findOwnedChapter(user: AuthUser, chapterId: string) {
+// The chapter, if the person is the writer of its story or an accepted co-author.
+async function findEditableChapter(user: AuthUser, chapterId: string) {
   const chapter = await prisma.chapter.findUnique({
     where: { id: chapterId },
     select: {
@@ -173,8 +175,11 @@ async function findOwnedChapter(user: AuthUser, chapterId: string) {
     },
   });
   if (!chapter) throw new AppError("Chapter not found", 404);
-  if (chapter.story.authorId !== user.id) {
-    throw new AppError("You can only change your own chapters", 403);
+  if (!(await canEditStory(user.id, chapter.storyId, chapter.story.authorId))) {
+    throw new AppError(
+      "You can only change chapters of your own stories or stories you co-write",
+      403
+    );
   }
   return chapter;
 }
@@ -184,7 +189,7 @@ export async function updateChapter(
   chapterId: string,
   input: UpdateChapterInput
 ) {
-  const chapter = await findOwnedChapter(user, chapterId);
+  const chapter = await findEditableChapter(user, chapterId);
 
   const data: Prisma.ChapterUpdateInput = {};
   if (input.title !== undefined) data.title = input.title;
@@ -221,7 +226,7 @@ export async function updateChapter(
     chapter.status !== "PUBLISHED" && updated.status === "PUBLISHED";
   if (justWentLive && chapter.story.status === "PUBLISHED") {
     await notifyFollowersOfChapter({
-      authorId: user.id,
+      authorId: chapter.story.authorId,
       story: { title: chapter.story.title, slug: chapter.story.slug },
       chapter: { number: updated.number, title: updated.title },
     });
@@ -232,7 +237,7 @@ export async function updateChapter(
 }
 
 export async function deleteChapter(user: AuthUser, chapterId: string) {
-  const chapter = await findOwnedChapter(user, chapterId);
+  const chapter = await findEditableChapter(user, chapterId);
   await prisma.chapter.delete({ where: { id: chapterId } });
   await demoteStoryIfEmpty(chapter.storyId);
   return { message: "Chapter deleted", chapterId };

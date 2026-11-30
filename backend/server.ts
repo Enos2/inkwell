@@ -9,8 +9,9 @@
 // webhook are connected BEFORE the rate limit and the gate, so they are never
 // blocked. The specific admin routes are connected BEFORE the general admin
 // route. Every 10 minutes it lifts expired suspensions and marks expired
-// memberships. When the host asks it to stop (SIGTERM), it finishes the
-// requests in progress and closes the database connection cleanly.
+// memberships. When the host asks it to stop (SIGTERM), it closes the live
+// streams, finishes the requests in progress and closes the database connection
+// cleanly.
 
 import express from "express";
 import cors from "cors";
@@ -56,6 +57,9 @@ import { preferencesRouter } from "./routes/preferences.routes";
 import { challengeRouter } from "./routes/challenge.routes";
 import { uploadRouter } from "./routes/upload.routes";
 import { creatorRouter } from "./routes/creator.routes";
+import { collaborationRouter } from "./routes/collaboration.routes";
+import { liveRouter } from "./routes/live.routes";
+import { closeAllClients } from "./utils/liveHub";
 import { maintenanceGate } from "./middleware/maintenance";
 import {
   apiLimiter,
@@ -155,6 +159,8 @@ app.use("/api/preferences", preferencesRouter);
 app.use("/api/challenges", challengeRouter);
 app.use("/api/uploads", uploadRouter);
 app.use("/api/creator", creatorRouter);
+app.use("/api/collaborations", collaborationRouter);
+app.use("/api/live", liveRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
@@ -207,9 +213,10 @@ const server = app.listen(env.PORT, () => {
   }, 10 * 60 * 1000);
 });
 
-// When the host (or you, with Ctrl + C) asks the server to stop, finish the
-// requests in progress, close the database connection, and exit. If that takes
-// longer than 10 seconds, stop anyway.
+// When the host (or you, with Ctrl + C) asks the server to stop, close the live
+// streams (they would keep the server open forever), finish the requests in
+// progress, close the database connection, and exit. If that takes longer than
+// 10 seconds, stop anyway.
 let shuttingDown = false;
 
 function shutdown(signal: string): void {
@@ -218,6 +225,7 @@ function shutdown(signal: string): void {
   console.log(`${signal} received, shutting down`);
 
   if (sweepTimer) clearInterval(sweepTimer);
+  closeAllClients();
   setTimeout(() => process.exit(1), 10_000).unref();
 
   server.close(() => {

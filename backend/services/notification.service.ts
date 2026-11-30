@@ -1,11 +1,15 @@
+// Project: Inkwell
 // Location: backend/services/notification.service.ts
 // Purpose: Creates and manages notifications. Creating a notification never
-// breaks the real action: if it fails, the error is only logged. Also lists a
-// person's notifications, counts the unread ones, and marks them as read.
+// breaks the real action: if it fails, the error is only logged. A new
+// notification is also pushed live to the person if they have the live stream
+// open. Also lists a person's notifications, counts the unread ones, and marks
+// them as read.
 
 import type { NotificationType } from "@prisma/client";
 import { prisma } from "../config/prisma";
 import { AppError } from "../utils/errors";
+import { publishToMany, publishToUser } from "../utils/liveHub";
 
 export async function createNotification(
   userId: string,
@@ -14,14 +18,22 @@ export async function createNotification(
   link?: string
 ): Promise<void> {
   try {
-    await prisma.notification.create({
+    const created = await prisma.notification.create({
       data: {
         userId,
         type,
         message: message.slice(0, 300),
         link: link ?? null,
       },
+      select: {
+        id: true,
+        type: true,
+        message: true,
+        link: true,
+        createdAt: true,
+      },
     });
+    publishToUser(userId, "notification", created);
   } catch (error) {
     console.error("Could not create notification", error);
   }
@@ -67,6 +79,14 @@ export async function notifyFollowersOfChapter(
         link,
       })),
     });
+
+    // Only followers with the live stream open receive this. The website can
+    // ask for the full list whenever it needs it.
+    publishToMany(
+      followers.map((follower) => follower.followerId),
+      "notification",
+      { type: "NEW_CHAPTER", message, link }
+    );
   } catch (error) {
     console.error("Could not notify followers", error);
   }

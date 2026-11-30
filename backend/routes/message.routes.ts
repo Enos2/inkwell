@@ -1,8 +1,10 @@
+// Project: Inkwell
 // Location: backend/routes/message.routes.ts
 // Purpose: The messaging addresses under /api/messages. All need a logged-in
 // user. Send a first message with POST /send (by username), list your
 // conversations, open one (this marks it as read), reply inside it, and delete
-// your own message.
+// your own message. A new message is also pushed live to the other person if
+// they have the live stream open.
 
 import { Router } from "express";
 import { authenticate, getAuthUser } from "../middleware/auth";
@@ -15,6 +17,7 @@ import {
   sendMessageInConversation,
   sendMessageToUser,
 } from "../services/message.service";
+import { announceNewMessage } from "../services/messageLive.service";
 import {
   conversationIdParamSchema,
   messageIdParamSchema,
@@ -48,9 +51,9 @@ messageRouter.post(
   "/send",
   asyncHandler(async (req, res) => {
     const { username, body } = sendMessageSchema.parse(req.body);
-    res
-      .status(201)
-      .json(await sendMessageToUser(getAuthUser(res), username, body));
+    const result = await sendMessageToUser(getAuthUser(res), username, body);
+    await announceNewMessage(result.conversationId, result.message);
+    res.status(201).json(result);
   })
 );
 
@@ -76,11 +79,13 @@ messageRouter.post(
   asyncHandler(async (req, res) => {
     const { conversationId } = conversationIdParamSchema.parse(req.params);
     const { body } = replyMessageSchema.parse(req.body);
-    res
-      .status(201)
-      .json(
-        await sendMessageInConversation(getAuthUser(res), conversationId, body)
-      );
+    const result = await sendMessageInConversation(
+      getAuthUser(res),
+      conversationId,
+      body
+    );
+    await announceNewMessage(result.conversationId, result.message);
+    res.status(201).json(result);
   })
 );
 
