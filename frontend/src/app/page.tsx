@@ -1,79 +1,57 @@
-// Location: src/app/page.tsx
-// Purpose: The Inkwell home page. This is the first page visitors see when they
-// open the website at http://localhost:3000. It shows the site name, a short
-// description, two buttons, and three feature cards.
+// Project: Inkwell
+// Location: frontend/src/app/page.tsx
+// Purpose: The Inkwell home page: a welcome message with two buttons, followed by
+// rows of featured stories, trending stories and the latest updates, all loaded
+// live from the backend.
+
+import Link from "next/link";
+import { StoryRow } from "@/components/StoryRow";
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen bg-stone-50 text-stone-900">
-      {/* Top navigation bar */}
-      <header className="flex items-center justify-between border-b border-stone-200 px-6 py-4">
-        <span className="text-2xl font-bold tracking-tight">Inkwell</span>
-        <nav className="flex gap-4 text-sm">
-          <a href="#" className="hover:underline">
-            Stories
-          </a>
-          <a href="#" className="hover:underline">
-            Writers
-          </a>
-          <a href="#" className="hover:underline">
-            Sign in
-          </a>
-        </nav>
-      </header>
-
-      {/* Hero section: the big welcome message */}
-      <section className="mx-auto max-w-3xl px-6 py-20 text-center">
+    <div className="mx-auto max-w-6xl px-4 pb-16">
+      <section className="py-14 text-center">
         <h1 className="text-4xl font-bold sm:text-5xl">
           Where stories find their readers
         </h1>
-        <p className="mt-6 text-lg text-stone-600">
-          Read stories from writers around the world, or share your own,
-          chapter by chapter. Follow your favourite authors and support them
-          directly.
+        <p className="mx-auto mt-5 max-w-2xl text-lg text-stone-600">
+          Read stories from writers around the world, or share your own, chapter
+          by chapter. Follow your favourite authors and support them directly.
         </p>
-        <div className="mt-8 flex justify-center gap-4">
-          <a
-            href="#"
+        <div className="mt-8 flex justify-center gap-3">
+          <Link
+            href="/stories"
             className="rounded-lg bg-stone-900 px-6 py-3 text-white hover:bg-stone-700"
           >
             Start reading
-          </a>
-          <a
-            href="#"
+          </Link>
+          <Link
+            href="/register"
             className="rounded-lg border border-stone-300 px-6 py-3 hover:bg-stone-100"
           >
             Start writing
-          </a>
+          </Link>
         </div>
       </section>
 
-      {/* Feature cards */}
-      <section className="mx-auto grid max-w-5xl gap-6 px-6 pb-20 sm:grid-cols-3">
-        <div className="rounded-xl border border-stone-200 bg-white p-6">
-          <h2 className="text-lg font-semibold">Read anywhere</h2>
-          <p className="mt-2 text-sm text-stone-600">
-            Dark mode, adjustable text size, and a library that remembers where
-            you stopped.
-          </p>
-        </div>
-        <div className="rounded-xl border border-stone-200 bg-white p-6">
-          <h2 className="text-lg font-semibold">Write your story</h2>
-          <p className="mt-2 text-sm text-stone-600">
-            Publish stories in chapters, save drafts, and watch your readers
-            grow.
-          </p>
-        </div>
-        <div className="rounded-xl border border-stone-200 bg-white p-6">
-          <h2 className="text-lg font-semibold">Support writers</h2>
-          <p className="mt-2 text-sm text-stone-600">
-            Send tips and gifts, or become a member for exclusive chapters.
-          </p>
-        </div>
-      </section>
-    </main>
+      <StoryRow
+        title="Featured"
+        path="/featured?limit=4"
+        emptyText="No featured stories yet."
+      />
+      <StoryRow
+        title="Trending this week"
+        path="/discover/trending?limit=4"
+        emptyText="Nothing is trending yet. Be the first to publish a story."
+      />
+      <StoryRow
+        title="Latest updates"
+        path="/discover/latest?limit=4"
+        emptyText="No chapters have been published yet."
+      />
+    </div>
   );
 }
 
-// Location: src/app/page.tsx
+// Location: frontend/src/app/page.tsx
 // End of file: page.tsx

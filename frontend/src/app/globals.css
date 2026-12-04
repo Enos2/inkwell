@@ -1,26 +1,50 @@
+/* Project: Inkwell */
+/* Location: frontend/src/app/globals.css */
+/* Purpose: Global styles for the Inkwell website: Tailwind, the page colours, and
+   the three reading themes used on chapter pages (light, dark and sepia; "system"
+   follows the device setting). */
+
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --background: #fafaf9;
+  --foreground: #1c1917;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
 }
+
+.reader-light {
+  background: #ffffff;
+  color: #1c1917;
+}
+
+.reader-dark {
+  background: #1c1917;
+  color: #e7e5e4;
+}
+
+.reader-sepia {
+  background: #f4ecd8;
+  color: #433422;
+}
+
+.reader-system {
+  background: #ffffff;
+  color: #1c1917;
+}
+
+@media (prefers-color-scheme: dark) {
+  .reader-system {
+    background: #1c1917;
+    color: #e7e5e4;
+  }
+}
+
+/* Location: frontend/src/app/globals.css */
+/* End of file: globals.css */

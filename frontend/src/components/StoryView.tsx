@@ -1,0 +1,143 @@
+// Project: Inkwell
+// Location: frontend/src/components/StoryView.tsx
+// Purpose: The page for one story: cover, title, writer and co-authors,
+// synopsis, tags, a "Start reading" button, and the list of chapters. Members-only
+// chapters are marked. The story is found from the web address (/stories/the-slug).
+
+"use client";
+
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useFetch } from "@/lib/useFetch";
+import type { Person, StoryDetailReply } from "@/lib/types";
+
+export function StoryView() {
+  const { slug } = useParams<{ slug: string }>();
+  const story = useFetch<StoryDetailReply>(`/stories/${slug}`);
+  const coAuthors = useFetch<{ collaborators: Person[] }>(
+    `/collaborations/public/${slug}`
+  );
+
+  if (story.loading) {
+    return <p className="p-8 text-stone-500">Loading...</p>;
+  }
+  if (story.error || !story.data) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-16 text-center">
+        <p className="text-red-700">{story.error ?? "Story not found."}</p>
+        <Link href="/stories" className="mt-4 inline-block underline">
+          Back to stories
+        </Link>
+      </div>
+    );
+  }
+
+  const { story: details, chapters } = story.data;
+  const published = chapters.filter((chapter) => chapter.status === "PUBLISHED");
+  const first = published[0] ?? chapters[0];
+  const others = coAuthors.data?.collaborators ?? [];
+
+  return (
+    <div className="mx-auto max-w-4xl px-4 py-10">
+      <div className="flex flex-col gap-6 sm:flex-row">
+        {details.coverUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={details.coverUrl}
+            alt=""
+            className="h-64 w-44 shrink-0 rounded-xl object-cover"
+          />
+        ) : (
+          <div className="flex h-64 w-44 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-stone-700 to-stone-900 text-6xl font-bold text-white/80">
+            {details.title.slice(0, 1).toUpperCase()}
+          </div>
+        )}
+
+        <div>
+          <h1 className="text-3xl font-bold">{details.title}</h1>
+          <p className="mt-2 text-stone-600">
+            by {details.author.displayName}
+            {others.length > 0
+              ? ` with ${others.map((person) => person.displayName).join(", ")}`
+              : ""}
+          </p>
+
+          <div className="mt-3 flex flex-wrap gap-1">
+            {details.isMature ? (
+              <span className="rounded bg-red-100 px-2 py-0.5 text-xs text-red-800">
+                Mature
+              </span>
+            ) : null}
+            {details.tags.map((tag) => (
+              <span
+                key={tag.slug}
+                className="rounded bg-stone-100 px-2 py-0.5 text-xs text-stone-600"
+              >
+                {tag.name}
+              </span>
+            ))}
+          </div>
+
+          <p className="mt-3 text-sm text-stone-500">
+            {details.chapterCount}{" "}
+            {details.chapterCount === 1 ? "chapter" : "chapters"} &middot;{" "}
+            {details.viewCount} reads &middot; {details.likeCount}{" "}
+            {details.likeCount === 1 ? "like" : "likes"}
+          </p>
+
+          {details.synopsis ? (
+            <p className="mt-4 whitespace-pre-line text-stone-700">
+              {details.synopsis}
+            </p>
+          ) : null}
+
+          {first ? (
+            <Link
+              href={`/stories/${details.slug}/chapters/${first.number}`}
+              className="mt-6 inline-block rounded-lg bg-stone-900 px-6 py-3 text-white hover:bg-stone-700"
+            >
+              Start reading
+            </Link>
+          ) : null}
+        </div>
+      </div>
+
+      <h2 className="mt-12 text-xl font-semibold">Chapters</h2>
+      {chapters.length === 0 ? (
+        <p className="mt-3 text-stone-500">No chapters have been published yet.</p>
+      ) : (
+        <ul className="mt-3 divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white">
+          {chapters.map((chapter) => (
+            <li key={chapter.id}>
+              <Link
+                href={`/stories/${details.slug}/chapters/${chapter.number}`}
+                className="flex items-center justify-between px-4 py-3 hover:bg-stone-50"
+              >
+                <span>
+                  <span className="text-stone-500">{chapter.number}.</span>{" "}
+                  {chapter.title}
+                  {chapter.status !== "PUBLISHED" ? (
+                    <span className="ml-2 rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-800">
+                      {chapter.status.toLowerCase()}
+                    </span>
+                  ) : null}
+                  {chapter.isMembersOnly ? (
+                    <span className="ml-2 rounded bg-violet-100 px-2 py-0.5 text-xs text-violet-800">
+                      Members only
+                    </span>
+                  ) : null}
+                </span>
+                <span className="text-xs text-stone-400">
+                  {chapter.wordCount} words
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+// Location: frontend/src/components/StoryView.tsx
+// End of file: StoryView.tsx

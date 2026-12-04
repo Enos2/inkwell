@@ -1,0 +1,70 @@
+// Project: Inkwell
+// Location: frontend/src/components/Navbar.tsx
+// Purpose: The bar at the top of every page: the Inkwell name, the main links,
+// and either the Sign in / Create account buttons or the logged-in person's name
+// with a Sign out button.
+
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/components/AuthProvider";
+
+export function Navbar() {
+  const { user, ready, logout } = useAuth();
+  const router = useRouter();
+
+  async function handleLogout() {
+    await logout();
+    router.push("/");
+  }
+
+  return (
+    <header className="border-b border-stone-200 bg-white/80 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+        <div className="flex items-center gap-6">
+          <Link href="/" className="text-2xl font-bold tracking-tight">
+            Inkwell
+          </Link>
+          <nav className="hidden gap-4 text-sm sm:flex">
+            <Link href="/stories" className="hover:underline">
+              Stories
+            </Link>
+          </nav>
+        </div>
+
+        <div className="flex items-center gap-3 text-sm">
+          {!ready ? null : user ? (
+            <>
+              <span className="hidden text-stone-600 sm:inline">
+                {user.displayName}
+              </span>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="rounded-lg border border-stone-300 px-3 py-1.5 hover:bg-stone-100"
+              >
+                Sign out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link href="/login" className="hover:underline">
+                Sign in
+              </Link>
+              <Link
+                href="/register"
+                className="rounded-lg bg-stone-900 px-3 py-1.5 text-white hover:bg-stone-700"
+              >
+                Create account
+              </Link>
+            </>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}
+
+// Location: frontend/src/components/Navbar.tsx
+// End of file: Navbar.tsx
