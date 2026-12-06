@@ -61,9 +61,25 @@ export type ChapterSummary = {
   publishedAt: string | null;
 };
 
+export type StoryStatus = "DRAFT" | "PUBLISHED" | "HIDDEN";
+
 export type StoryDetailReply = {
-  story: StoryCardData & { status: string };
+  story: StoryCardData & { status: StoryStatus; updatedAt: string };
   chapters: ChapterSummary[];
+};
+
+// A story as listed for its own writer (includes drafts and hidden stories).
+export type MyStory = StoryCardData & {
+  status: StoryStatus;
+  isFeatured: boolean;
+  updatedAt: string;
+};
+
+export type MyStoriesReply = {
+  stories: MyStory[];
+  page: number;
+  limit: number;
+  total: number;
 };
 
 export type ChapterReply = {
@@ -74,7 +90,11 @@ export type ChapterReply = {
     number: number;
     title: string;
     content: string;
+    videoUrl: string | null;
     videoEmbedUrl: string | null;
+    status: "DRAFT" | "SCHEDULED" | "PUBLISHED";
+    scheduledAt: string | null;
+    publishedAt: string | null;
     isMembersOnly: boolean;
     wordCount: number;
   };

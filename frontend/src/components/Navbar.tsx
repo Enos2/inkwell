@@ -1,7 +1,7 @@
 // Project: Inkwell
 // Location: frontend/src/components/Navbar.tsx
-// Purpose: The bar at the top of every page: the Inkwell name, the main links,
-// and either the Sign in / Create account buttons or the logged-in person's name
+// Purpose: The bar at the top of every page: the Inkwell name, the main links
+// (Stories, and Write for logged-in people), and either the Sign in / Create account buttons or the logged-in person's name
 // with a Sign out button.
 
 "use client";
@@ -30,6 +30,11 @@ export function Navbar() {
             <Link href="/stories" className="hover:underline">
               Stories
             </Link>
+            {user ? (
+              <Link href="/write" className="hover:underline">
+                Write
+              </Link>
+            ) : null}
           </nav>
         </div>
 
