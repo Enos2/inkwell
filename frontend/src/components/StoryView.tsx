@@ -1,13 +1,16 @@
 // Project: Inkwell
 // Location: frontend/src/components/StoryView.tsx
 // Purpose: The page for one story: cover, title, writer and co-authors,
-// synopsis, tags, a "Start reading" button, and the list of chapters. Members-only
-// chapters are marked. The story is found from the web address (/stories/the-slug).
+// synopsis, tags, the Like, Save and Follow buttons, a "Start reading" button,
+// the list of chapters, and the comments. Members-only chapters are marked. The
+// story is found from the web address (/stories/the-slug).
 
 "use client";
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { Comments } from "@/components/Comments";
+import { StoryActions } from "@/components/StoryActions";
 import { useFetch } from "@/lib/useFetch";
 import type { Person, StoryDetailReply } from "@/lib/types";
 
@@ -99,6 +102,8 @@ export function StoryView() {
               Start reading
             </Link>
           ) : null}
+
+          <StoryActions story={details} />
         </div>
       </div>
 
@@ -135,6 +140,8 @@ export function StoryView() {
           ))}
         </ul>
       )}
+
+      <Comments storyId={details.id} />
     </div>
   );
 }

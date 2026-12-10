@@ -102,6 +102,69 @@ export type ChapterReply = {
   next: { number: number; title: string } | null;
 };
 
+// How the logged-in person relates to a story (see GET /story-state/:storyId).
+export type StoryState = {
+  liked: boolean;
+  inLibrary: boolean;
+  followingAuthor: boolean;
+  isAuthor: boolean;
+  authorId: string;
+  progress: {
+    position: number;
+    chapterNumber: number;
+    chapterTitle: string;
+  } | null;
+};
+
+export type CommentData = {
+  id: string;
+  storyId: string;
+  chapterId: string | null;
+  parentId: string | null;
+  paragraphIndex: number | null;
+  body: string;
+  createdAt: string;
+  updatedAt: string;
+  author: Person;
+  likeCount: number;
+  replyCount: number;
+  likedByMe: boolean;
+  replies?: CommentData[];
+};
+
+export type NotificationItem = {
+  id: string;
+  type: string;
+  message: string;
+  link: string | null;
+  isRead: boolean;
+  createdAt: string;
+};
+
+export type LibraryItem = {
+  addedAt: string;
+  story: Pick<
+    StoryCardData,
+    | "id"
+    | "title"
+    | "slug"
+    | "synopsis"
+    | "coverUrl"
+    | "language"
+    | "isMature"
+    | "viewCount"
+    | "publishedAt"
+    | "author"
+    | "chapterCount"
+    | "likeCount"
+  >;
+  progress: {
+    chapterId: string;
+    position: number;
+    chapter: { number: number; title: string };
+  } | null;
+};
+
 export type SiteStatus = {
   maintenance: boolean;
   maintenanceMessage: string | null;

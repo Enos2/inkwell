@@ -5,7 +5,8 @@
 // saved to the person's account when they are logged in. For logged-in readers it
 // also remembers where they stopped (saved every few seconds while scrolling),
 // which powers "continue reading", streaks and badges. It plays an embedded
-// video when the chapter has one, and links to the previous and next chapters.
+// video when the chapter has one, links to the previous and next chapters, and
+// shows the chapter's comments at the end.
 
 "use client";
 
@@ -13,6 +14,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
+import { Comments } from "@/components/Comments";
 import { api } from "@/lib/api";
 import { useFetch } from "@/lib/useFetch";
 import {
@@ -311,6 +313,10 @@ export function ChapterReader() {
             </Link>
           )}
         </nav>
+
+        <div className="mt-16 rounded-xl bg-white p-6 text-stone-900">
+          <Comments storyId={chapter.storyId} chapterId={chapter.id} />
+        </div>
       </div>
     </div>
   );

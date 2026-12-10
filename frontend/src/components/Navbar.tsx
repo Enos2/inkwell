@@ -1,14 +1,16 @@
 // Project: Inkwell
 // Location: frontend/src/components/Navbar.tsx
 // Purpose: The bar at the top of every page: the Inkwell name, the main links
-// (Stories, and Write for logged-in people), and either the Sign in / Create account buttons or the logged-in person's name
-// with a Sign out button.
+// (Stories, and Library and Write for logged-in people), and either the Sign in
+// and Create account buttons or the notification bell, the logged-in person's
+// name and a Sign out button.
 
 "use client";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
+import { NotificationBell } from "@/components/NotificationBell";
 
 export function Navbar() {
   const { user, ready, logout } = useAuth();
@@ -31,9 +33,14 @@ export function Navbar() {
               Stories
             </Link>
             {user ? (
-              <Link href="/write" className="hover:underline">
-                Write
-              </Link>
+              <>
+                <Link href="/library" className="hover:underline">
+                  Library
+                </Link>
+                <Link href="/write" className="hover:underline">
+                  Write
+                </Link>
+              </>
             ) : null}
           </nav>
         </div>
@@ -41,6 +48,7 @@ export function Navbar() {
         <div className="flex items-center gap-3 text-sm">
           {!ready ? null : user ? (
             <>
+              <NotificationBell />
               <span className="hidden text-stone-600 sm:inline">
                 {user.displayName}
               </span>

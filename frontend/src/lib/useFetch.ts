@@ -3,7 +3,9 @@
 // Purpose: A small helper for loading information from the backend inside a
 // page. useFetch("/stories") gives { data, error, loading }. Pass null to skip
 // loading (for example while waiting for a login). The page reloads the
-// information by itself whenever the address changes.
+// information by itself whenever the address changes. Options: reloadKey (change
+// the number to load again from the same address) and keepPrevious (keep showing
+// the old information while the new information loads, so lists do not blank out).
 
 "use client";
 
@@ -12,7 +14,10 @@ import { api, errorMessage } from "./api";
 
 type Result<T> = { path: string; data: T | null; error: string | null };
 
-export function useFetch<T>(path: string | null) {
+type Options = { reloadKey?: number; keepPrevious?: boolean };
+
+export function useFetch<T>(path: string | null, options: Options = {}) {
+  const { reloadKey = 0, keepPrevious = false } = options;
   const [result, setResult] = useState<Result<T> | null>(null);
 
   useEffect(() => {
@@ -27,13 +32,15 @@ export function useFetch<T>(path: string | null) {
       });
 
     return () => controller.abort();
-  }, [path]);
+  }, [path, reloadKey]);
 
-  // The answer only counts if it belongs to the address being asked for now.
+  // The answer only counts if it belongs to the address being asked for now
+  // (unless the old answer is being kept on purpose).
   const settled = result !== null && result.path === path;
+  const show = path !== null && (settled || (keepPrevious && result !== null));
   return {
-    data: settled ? result.data : null,
-    error: settled ? result.error : null,
+    data: show && result ? result.data : null,
+    error: settled && result ? result.error : null,
     loading: path !== null && !settled,
   };
 }

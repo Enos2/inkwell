@@ -59,6 +59,7 @@ import { uploadRouter } from "./routes/upload.routes";
 import { creatorRouter } from "./routes/creator.routes";
 import { collaborationRouter } from "./routes/collaboration.routes";
 import { liveRouter } from "./routes/live.routes";
+import { storyStateRouter } from "./routes/storyState.routes";
 import { closeAllClients } from "./utils/liveHub";
 import { maintenanceGate } from "./middleware/maintenance";
 import {
@@ -161,6 +162,7 @@ app.use("/api/uploads", uploadRouter);
 app.use("/api/creator", creatorRouter);
 app.use("/api/collaborations", collaborationRouter);
 app.use("/api/live", liveRouter);
+app.use("/api/story-state", storyStateRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
