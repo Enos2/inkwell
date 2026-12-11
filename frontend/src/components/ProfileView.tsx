@@ -13,6 +13,7 @@ import { useState } from "react";
 import { FormMessage } from "@/components/AuthCard";
 import { useAuth } from "@/components/AuthProvider";
 import { StoryCard } from "@/components/StoryCard";
+import { ReportButton } from "@/components/ReportButton";
 import { api, errorMessage } from "@/lib/api";
 import { useFetch } from "@/lib/useFetch";
 import type { Profile, StoryCardData } from "@/lib/types";
@@ -163,6 +164,12 @@ export function ProfileView() {
           </div>
         </div>
       </div>
+
+      {!profile.isMe && user ? (
+        <div className="mt-6 text-xs text-stone-500">
+          <ReportButton targetType="USER" targetId={profile.id} label="Report this person" />
+        </div>
+      ) : null}
 
       <h2 className="mt-12 text-xl font-semibold">Stories</h2>
       <div className="mt-4">

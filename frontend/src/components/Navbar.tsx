@@ -54,6 +54,9 @@ export function Navbar() {
           {!ready ? null : user ? (
             <>
               <NotificationBell />
+              <Link href="/settings" className="hidden hover:underline sm:inline">
+                Settings
+              </Link>
               <Link
                 href={`/writers/${user.username}`}
                 className="hidden text-stone-600 hover:underline sm:inline"

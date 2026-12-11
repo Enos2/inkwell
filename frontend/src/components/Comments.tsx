@@ -14,6 +14,7 @@ import { FormMessage } from "@/components/AuthCard";
 import { useAuth } from "@/components/AuthProvider";
 import { api, errorMessage } from "@/lib/api";
 import { timeAgo } from "@/lib/time";
+import { ReportButton } from "@/components/ReportButton";
 import { useFetch } from "@/lib/useFetch";
 import type { CommentData } from "@/lib/types";
 
@@ -236,6 +237,9 @@ function CommentItem({
           >
             Reply
           </button>
+        ) : null}
+        {user && !isMine ? (
+          <ReportButton targetType="COMMENT" targetId={comment.id} />
         ) : null}
         {isMine && !editing ? (
           <>

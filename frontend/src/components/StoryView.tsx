@@ -11,6 +11,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Comments } from "@/components/Comments";
 import { StoryActions } from "@/components/StoryActions";
+import { ReportButton } from "@/components/ReportButton";
 import { useFetch } from "@/lib/useFetch";
 import type { Person, StoryDetailReply } from "@/lib/types";
 
@@ -110,6 +111,9 @@ export function StoryView() {
           ) : null}
 
           <StoryActions story={details} />
+          <div className="mt-3 text-xs text-stone-500">
+            <ReportButton targetType="STORY" targetId={details.id} label="Report this story" />
+          </div>
         </div>
       </div>
 
