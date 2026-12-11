@@ -1,9 +1,9 @@
 // Project: Inkwell
 // Location: frontend/src/components/Navbar.tsx
 // Purpose: The bar at the top of every page: the Inkwell name, the main links
-// (Stories, and Library and Write for logged-in people), and either the Sign in
-// and Create account buttons or the notification bell, the logged-in person's
-// name and a Sign out button.
+// (Stories, and Library, Write and, for admins, Admin for logged-in people), and
+// either the Sign in and Create account buttons or the notification bell, the
+// logged-in person's name (a link to their public page) and a Sign out button.
 
 "use client";
 
@@ -40,6 +40,11 @@ export function Navbar() {
                 <Link href="/write" className="hover:underline">
                   Write
                 </Link>
+                {user.adminRank !== null ? (
+                  <Link href="/admin" className="hover:underline">
+                    Admin
+                  </Link>
+                ) : null}
               </>
             ) : null}
           </nav>
@@ -49,9 +54,12 @@ export function Navbar() {
           {!ready ? null : user ? (
             <>
               <NotificationBell />
-              <span className="hidden text-stone-600 sm:inline">
+              <Link
+                href={`/writers/${user.username}`}
+                className="hidden text-stone-600 hover:underline sm:inline"
+              >
                 {user.displayName}
-              </span>
+              </Link>
               <button
                 type="button"
                 onClick={handleLogout}

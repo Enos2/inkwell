@@ -165,6 +165,64 @@ export type LibraryItem = {
   } | null;
 };
 
+// A public profile (see GET /users/:username).
+export type Profile = {
+  id: string;
+  username: string;
+  displayName: string;
+  bio: string | null;
+  avatarUrl: string | null;
+  country: string | null;
+  isWriter: boolean;
+  joinedAt: string;
+  socialLinks: { platform: string; url: string }[];
+  followerCount: number;
+  followingCount: number;
+  storyCount: number;
+  isMe: boolean;
+  followedByMe: boolean;
+};
+
+// A person waiting to be approved as a writer.
+export type WriterApplication = {
+  id: string;
+  username: string;
+  displayName: string;
+  bio: string | null;
+  country: string | null;
+  createdAt: string;
+};
+
+// A short preview of whatever a report points at. Which fields are present
+// depends on the kind of thing reported.
+export type ReportTarget = {
+  id?: string;
+  title?: string;
+  slug?: string;
+  status?: string;
+  number?: number;
+  body?: string;
+  username?: string;
+  displayName?: string;
+  author?: { id: string; username: string };
+  story?: { title: string; slug: string };
+};
+
+export type ReportItem = {
+  id: string;
+  targetType: "STORY" | "CHAPTER" | "COMMENT" | "USER";
+  targetId: string;
+  category: string;
+  details: string | null;
+  status: "OPEN" | "RESOLVED" | "DISMISSED";
+  handledNote: string | null;
+  createdAt: string;
+  resolvedAt: string | null;
+  reporter: { id: string; username: string; displayName: string };
+  handledBy: { id: string; username: string } | null;
+  target: ReportTarget | null;
+};
+
 export type SiteStatus = {
   maintenance: boolean;
   maintenanceMessage: string | null;

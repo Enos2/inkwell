@@ -59,7 +59,13 @@ export function StoryView() {
         <div>
           <h1 className="text-3xl font-bold">{details.title}</h1>
           <p className="mt-2 text-stone-600">
-            by {details.author.displayName}
+            by{" "}
+            <Link
+              href={`/writers/${details.author.username}`}
+              className="underline"
+            >
+              {details.author.displayName}
+            </Link>
             {others.length > 0
               ? ` with ${others.map((person) => person.displayName).join(", ")}`
               : ""}
