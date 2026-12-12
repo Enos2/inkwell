@@ -167,6 +167,9 @@ export function ProfileView() {
 
       {!profile.isMe && user ? (
         <div className="mt-6 text-xs text-stone-500">
+          <Link href={`/messages/with/${profile.username}`} className="mr-4 underline">
+            Message {profile.displayName}
+          </Link>
           <ReportButton targetType="USER" targetId={profile.id} label="Report this person" />
         </div>
       ) : null}

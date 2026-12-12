@@ -10,6 +10,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
+import { MessagesLink } from "@/components/MessagesLink";
 import { NotificationBell } from "@/components/NotificationBell";
 
 export function Navbar() {
@@ -53,6 +54,7 @@ export function Navbar() {
         <div className="flex items-center gap-3 text-sm">
           {!ready ? null : user ? (
             <>
+              <MessagesLink />
               <NotificationBell />
               <Link href="/settings" className="hidden hover:underline sm:inline">
                 Settings

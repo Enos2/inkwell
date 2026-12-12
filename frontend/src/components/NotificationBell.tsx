@@ -2,8 +2,8 @@
 // Location: frontend/src/components/NotificationBell.tsx
 // Purpose: The bell in the top bar. It shows how many notifications are unread,
 // opens a list of the latest ones, and lets the person open one (which marks it
-// as read) or mark them all as read. While the person is signed in it keeps a
-// live connection to the backend, so a new notification appears at once without
+// as read) or mark them all as read. While the person is signed in it listens on
+// the shared live connection, so a new notification appears at once without
 // reloading the page.
 
 "use client";
@@ -11,7 +11,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
-import { API_URL, api } from "@/lib/api";
+import { api } from "@/lib/api";
+import { subscribeLive } from "@/lib/live";
 import { timeAgo } from "@/lib/time";
 import { useFetch } from "@/lib/useFetch";
 import type { NotificationItem } from "@/lib/types";
@@ -35,15 +36,9 @@ export function NotificationBell() {
   const userId = user?.id;
   useEffect(() => {
     if (!userId) return;
-
-    const events = new EventSource(`${API_URL}/live`, { withCredentials: true });
-    const onNotification = () => setReload((current) => current + 1);
-    events.addEventListener("notification", onNotification);
-
-    return () => {
-      events.removeEventListener("notification", onNotification);
-      events.close();
-    };
+    return subscribeLive("notification", () =>
+      setReload((current) => current + 1)
+    );
   }, [userId]);
 
   if (!user) return null;
