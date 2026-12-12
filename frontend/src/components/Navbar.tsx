@@ -35,6 +35,9 @@ export function Navbar() {
             </Link>
             {user ? (
               <>
+                <Link href="/premium" className="hover:underline">
+                  Premium
+                </Link>
                 <Link href="/library" className="hover:underline">
                   Library
                 </Link>

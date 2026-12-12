@@ -13,6 +13,7 @@ import { useState } from "react";
 import { FormMessage } from "@/components/AuthCard";
 import { useAuth } from "@/components/AuthProvider";
 import { StoryCard } from "@/components/StoryCard";
+import { SupportPanel } from "@/components/SupportPanel";
 import { ReportButton } from "@/components/ReportButton";
 import { api, errorMessage } from "@/lib/api";
 import { useFetch } from "@/lib/useFetch";
@@ -173,6 +174,8 @@ export function ProfileView() {
           <ReportButton targetType="USER" targetId={profile.id} label="Report this person" />
         </div>
       ) : null}
+
+      {profile.isWriter && !profile.isMe ? <SupportPanel writer={profile} /> : null}
 
       <h2 className="mt-12 text-xl font-semibold">Stories</h2>
       <div className="mt-4">
