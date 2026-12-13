@@ -41,6 +41,11 @@ export function Navbar() {
                 <Link href="/library" className="hover:underline">
                   Library
                 </Link>
+                {user.writerStatus === "APPROVED" || user.adminRank === "SUPER_ADMIN" ? (
+                  <Link href="/wallet" className="hover:underline">
+                    Wallet
+                  </Link>
+                ) : null}
                 <Link href="/write" className="hover:underline">
                   Write
                 </Link>
