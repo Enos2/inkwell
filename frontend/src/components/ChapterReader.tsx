@@ -14,6 +14,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
+import { AdSlot } from "@/components/AdSlot";
 import { Comments } from "@/components/Comments";
 import { api } from "@/lib/api";
 import { useFetch } from "@/lib/useFetch";
@@ -285,6 +286,8 @@ export function ChapterReader() {
             </p>
           ))}
         </article>
+
+        <AdSlot placement="BETWEEN_CHAPTERS" />
 
         <nav className="mt-12 flex items-center justify-between gap-4 text-sm">
           {previous ? (

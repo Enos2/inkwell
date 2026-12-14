@@ -9,7 +9,7 @@
 
 import { api } from "./api";
 
-export type UploadPurpose = "AVATAR" | "COVER";
+export type UploadPurpose = "AVATAR" | "COVER" | "AD";
 
 type SignReply = { uploadUrl: string; fields: Record<string, string | number> };
 

@@ -406,6 +406,11 @@ export function AdminPanel() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
       <h1 className="text-3xl font-bold">Admin</h1>
+      <p className="mt-2 text-sm">
+        <Link href="/admin/ads" className="underline">
+          Ads
+        </Link>
+      </p>
       {user.adminRank === "SUPER_ADMIN" ? (
         <p className="mt-2 text-sm">
           <Link href="/admin/payments" className="underline">

@@ -9,6 +9,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { AdSlot } from "@/components/AdSlot";
 import { Comments } from "@/components/Comments";
 import { StoryActions } from "@/components/StoryActions";
 import { ReportButton } from "@/components/ReportButton";
@@ -43,6 +44,7 @@ export function StoryView() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
+      <AdSlot placement="TOP_BANNER" tags={details.tags.map((tag) => tag.slug)} />
       <div className="flex flex-col gap-6 sm:flex-row">
         {details.coverUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -150,6 +152,8 @@ export function StoryView() {
           ))}
         </ul>
       )}
+
+      <AdSlot placement="UNDER_POST" tags={details.tags.map((tag) => tag.slug)} />
 
       <Comments storyId={details.id} />
     </div>
