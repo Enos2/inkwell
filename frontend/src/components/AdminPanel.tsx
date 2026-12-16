@@ -11,6 +11,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { AdminLinks } from "@/components/AdminShell";
 import { FormMessage } from "@/components/AuthCard";
 import { useAuth } from "@/components/AuthProvider";
 import { api, errorMessage } from "@/lib/api";
@@ -406,6 +407,7 @@ export function AdminPanel() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
       <h1 className="text-3xl font-bold">Admin</h1>
+      <AdminLinks home />
       <p className="mt-2 text-sm">
         <Link href="/admin/ads" className="underline">
           Ads
