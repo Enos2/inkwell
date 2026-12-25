@@ -12,6 +12,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { FormMessage } from "@/components/AuthCard";
 import { useAuth } from "@/components/AuthProvider";
+import { ProfileExtras } from "@/components/ProfileExtras";
 import { StoryCard } from "@/components/StoryCard";
 import { SupportPanel } from "@/components/SupportPanel";
 import { ReportButton } from "@/components/ReportButton";
@@ -176,6 +177,8 @@ export function ProfileView() {
       ) : null}
 
       {profile.isWriter && !profile.isMe ? <SupportPanel writer={profile} /> : null}
+
+      <ProfileExtras username={profile.username} />
 
       <h2 className="mt-12 text-xl font-semibold">Stories</h2>
       <div className="mt-4">

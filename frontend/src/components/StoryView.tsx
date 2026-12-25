@@ -9,6 +9,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { StoryRow } from "@/components/StoryRow";
 import { AdSlot } from "@/components/AdSlot";
 import { Comments } from "@/components/Comments";
 import { StoryActions } from "@/components/StoryActions";
@@ -18,7 +19,7 @@ import type { Person, StoryDetailReply } from "@/lib/types";
 
 export function StoryView() {
   const { slug } = useParams<{ slug: string }>();
-  const story = useFetch<StoryDetailReply>(`/stories/${slug}`);
+  const story = useFetch<StoryDetailReply & { series: { title: string; slug: string } | null }>(`/stories/${slug}`);
   const coAuthors = useFetch<{ collaborators: Person[] }>(
     `/collaborations/public/${slug}`
   );
@@ -61,6 +62,11 @@ export function StoryView() {
 
         <div>
           <h1 className="text-3xl font-bold">{details.title}</h1>
+          {story.data.series ? (
+            <Link href={`/series/${story.data.series.slug}`} className="text-sm underline">
+              Part of the series: {story.data.series.title}
+            </Link>
+          ) : null}
           <p className="mt-2 text-stone-600">
             by{" "}
             <Link
@@ -155,6 +161,7 @@ export function StoryView() {
 
       <AdSlot placement="UNDER_POST" tags={details.tags.map((tag) => tag.slug)} />
 
+      <StoryRow title="You might also like" path={`/discover/similar/${slug}?limit=4`} emptyText="No similar stories yet." />
       <Comments storyId={details.id} />
     </div>
   );

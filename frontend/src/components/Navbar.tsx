@@ -30,6 +30,7 @@ export function Navbar() {
             Inkwell
           </Link>
           <nav className="hidden gap-4 text-sm sm:flex">
+            <Link href="/challenges" className="hover:underline">Challenges</Link>
             <Link href="/stories" className="hover:underline">
               Stories
             </Link>
@@ -38,6 +39,8 @@ export function Navbar() {
                 <Link href="/premium" className="hover:underline">
                   Premium
                 </Link>
+                <Link href="/profile" className="hover:underline">Streaks</Link>
+                <Link href="/feed" className="hover:underline">Following</Link>
                 <Link href="/library" className="hover:underline">
                   Library
                 </Link>
@@ -46,6 +49,7 @@ export function Navbar() {
                     Wallet
                   </Link>
                 ) : null}
+                <Link href="/series" className="hover:underline">Series</Link>
                 <Link href="/write" className="hover:underline">
                   Write
                 </Link>

@@ -45,6 +45,8 @@ export default function HomePage() {
         emptyText="Nothing is trending yet. Be the first to publish a story."
       />
       <StoryRow
+        title="Recommended for you" path="/discover/recommended?limit=4" emptyText="Nothing to recommend yet." />
+      <StoryRow
         title="Latest updates"
         path="/discover/latest?limit=4"
         emptyText="No chapters have been published yet."

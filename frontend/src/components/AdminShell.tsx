@@ -22,6 +22,7 @@ const SECTIONS: readonly {
   onHome: boolean;
 }[] = [
   { href: "/admin/dashboard", label: "Dashboard", allow: ["VIEW_ADMIN_PANEL"], onHome: true },
+  { href: "/admin/challenges", label: "Challenges", allow: ["MANAGE_CHALLENGES"], onHome: true },
   { href: "/admin/users", label: "People", allow: ["SUSPEND_USERS", "BAN_USERS"], onHome: true },
   { href: "/admin/log", label: "Activity log", allow: ["VIEW_ACTIVITY_LOG"], onHome: true },
   { href: "/admin/team", label: "Admin team", allow: "super", onHome: true },

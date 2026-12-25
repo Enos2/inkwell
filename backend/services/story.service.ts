@@ -164,7 +164,12 @@ export async function getStoryBySlug(slug: string, viewer: AuthUser | null) {
     },
   });
 
-  return { story: formatStory(story), chapters };
+  const link = await prisma.story.findUnique({
+    where: { id: story.id },
+    select: { series: { select: { title: true, slug: true } } },
+  });
+
+  return { story: formatStory(story), chapters, series: link?.series ?? null };
 }
 
 export async function listMyStories(

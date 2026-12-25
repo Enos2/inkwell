@@ -2,7 +2,7 @@
 // Location: frontend/src/components/WriteDashboard.tsx
 // Purpose: The writer's home: every story they have written (drafts, published
 // and hidden) with its status, chapters and reads, a button to start a new story,
-// and links to edit each one or see it as readers do.
+// links to edit each one or see it as readers do, and a link to analytics.
 
 "use client";
 
@@ -23,12 +23,20 @@ export function WriteDashboard() {
     <div className="mx-auto max-w-4xl px-4 py-10">
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-3xl font-bold">Your stories</h1>
-        <Link
-          href="/write/new"
-          className="rounded-lg bg-stone-900 px-5 py-2.5 text-white hover:bg-stone-700"
-        >
-          New story
-        </Link>
+        <div className="flex gap-2">
+          <Link
+            href="/analytics"
+            className="rounded-lg border border-stone-300 px-5 py-2.5 hover:bg-stone-100"
+          >
+            Analytics
+          </Link>
+          <Link
+            href="/write/new"
+            className="rounded-lg bg-stone-900 px-5 py-2.5 text-white hover:bg-stone-700"
+          >
+            New story
+          </Link>
+        </div>
       </div>
 
       <div className="mt-8">
