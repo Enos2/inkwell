@@ -7,6 +7,7 @@
 
 "use client";
 
+import { ShareButton } from "@/components/ShareButton";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { StoryRow } from "@/components/StoryRow";
@@ -161,6 +162,7 @@ export function StoryView() {
 
       <AdSlot placement="UNDER_POST" tags={details.tags.map((tag) => tag.slug)} />
 
+      <ShareButton title={details.title} />
       <StoryRow title="You might also like" path={`/discover/similar/${slug}?limit=4`} emptyText="No similar stories yet." />
       <Comments storyId={details.id} />
     </div>

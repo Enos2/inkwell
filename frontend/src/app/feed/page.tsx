@@ -10,3 +10,5 @@ export default function FeedPage() {
 
 // Location: frontend/src/app/feed/page.tsx
 // End of file: page.tsx
+
+export const metadata = { title: "Following | Inkwell" };

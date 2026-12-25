@@ -15,3 +15,5 @@ export default function CoAuthorsPage() {
 
 // Location: frontend/src/app/coauthors/page.tsx
 // End of file: page.tsx
+
+export const metadata = { title: "Co-authors | Inkwell" };

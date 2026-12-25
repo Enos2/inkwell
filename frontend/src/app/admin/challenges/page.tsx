@@ -10,3 +10,5 @@ export default function AdminChallengesPage() {
 
 // Location: frontend/src/app/admin/challenges/page.tsx
 // End of file: page.tsx
+
+export const metadata = { title: "Admin challenges | Inkwell" };

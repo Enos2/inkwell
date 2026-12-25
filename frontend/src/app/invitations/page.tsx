@@ -10,3 +10,5 @@ export default function Page() {
 
 // Location: frontend/src/app/invitations/page.tsx
 // End of file: page.tsx
+
+export const metadata = { title: "Invitations | Inkwell" };

@@ -4,6 +4,7 @@
 
 "use client";
 
+import { ShareButton } from "@/components/ShareButton";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import type { SeriesReply } from "@/components/SeriesManager";
@@ -26,6 +27,7 @@ export function SeriesView() {
         by {series.author.displayName}
       </Link>
       {series.description ? <p className="mt-4 whitespace-pre-line">{series.description}</p> : null}
+      <ShareButton title={series.title} />
       {stories.length === 0 ? (
         <p className="mt-8 text-stone-500">No stories in this series yet.</p>
       ) : (

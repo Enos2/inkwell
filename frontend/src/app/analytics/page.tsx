@@ -16,3 +16,5 @@ export default function AnalyticsPage() {
 
 // Location: frontend/src/app/analytics/page.tsx
 // End of file: page.tsx
+
+export const metadata = { title: "Analytics | Inkwell" };

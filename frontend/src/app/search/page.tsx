@@ -10,3 +10,5 @@ export default function SearchPage() {
 
 // Location: frontend/src/app/search/page.tsx
 // End of file: page.tsx
+
+export const metadata = { title: "Search | Inkwell" };

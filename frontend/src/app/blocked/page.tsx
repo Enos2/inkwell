@@ -10,3 +10,5 @@ export default function Page() {
 
 // Location: frontend/src/app/blocked/page.tsx
 // End of file: page.tsx
+
+export const metadata = { title: "Blocked people | Inkwell" };

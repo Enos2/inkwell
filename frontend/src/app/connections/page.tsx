@@ -10,3 +10,5 @@ export default function Page() {
 
 // Location: frontend/src/app/connections/page.tsx
 // End of file: page.tsx
+
+export const metadata = { title: "Followers and following | Inkwell" };

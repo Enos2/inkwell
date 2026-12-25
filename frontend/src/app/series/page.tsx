@@ -15,3 +15,5 @@ export default function SeriesPage() {
 
 // Location: frontend/src/app/series/page.tsx
 // End of file: page.tsx
+
+export const metadata = { title: "Your series | Inkwell" };

@@ -10,3 +10,5 @@ export default function ReportsPage() {
 
 // Location: frontend/src/app/reports/page.tsx
 // End of file: page.tsx
+
+export const metadata = { title: "My reports | Inkwell" };

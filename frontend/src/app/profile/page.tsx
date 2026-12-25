@@ -10,3 +10,5 @@ export default function ProfilePage() {
 
 // Location: frontend/src/app/profile/page.tsx
 // End of file: page.tsx
+
+export const metadata = { title: "Streaks and badges | Inkwell" };
