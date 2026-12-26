@@ -10,6 +10,7 @@ import { Suspense } from "react";
 import "./globals.css";
 import { AuthProvider } from "@/components/AuthProvider";
 import { Navbar } from "@/components/Navbar";
+import { ScrollHelpers } from "@/components/ScrollHelpers";
 import { SiteGate } from "@/components/SiteGate";
 
 export const metadata: Metadata = {
@@ -23,13 +24,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className="min-h-screen antialiased">
+        {/* Applies the saved theme before the page is painted. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"light"}catch(e){}`,
+          }}
+        />
         <AuthProvider>
           <Suspense fallback={<p className="p-6 text-stone-500">Loading...</p>}>
             <SiteGate>
               <Navbar />
               <main>{children}</main>
+              <ScrollHelpers />
             </SiteGate>
           </Suspense>
         </AuthProvider>

@@ -1,14 +1,14 @@
 // Project: Inkwell
 // Location: frontend/src/components/Navbar.tsx
-// Purpose: The bar at the top of every page: the Inkwell name, the main links
-// (Stories, and Library, Write and, for admins, Admin for logged-in people), and
-// either the Sign in and Create account buttons or the notification bell, the
-// logged-in person's name (a link to their public page) and a Sign out button.
+// Purpose: The bar at the top of every page: the Inkwell name, a few main links,
+// a menu with everything else (it holds all the links on phones), messages,
+// notifications, and Sign in or Sign out.
 
 "use client";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { MessagesLink } from "@/components/MessagesLink";
 import { NotificationBell } from "@/components/NotificationBell";
@@ -16,50 +16,62 @@ import { NotificationBell } from "@/components/NotificationBell";
 export function Navbar() {
   const { user, ready, logout } = useAuth();
   const router = useRouter();
+  const [open, setOpen] = useState(false);
+
+  const canWrite = user?.writerStatus === "APPROVED" || user?.adminRank === "SUPER_ADMIN";
+
+  const main = [
+    { href: "/stories", label: "Stories", show: true },
+    { href: "/feed", label: "Following", show: !!user },
+    { href: "/library", label: "Library", show: !!user },
+    { href: "/write", label: "Write", show: !!user },
+  ].filter((link) => link.show);
+
+  const more = [
+    { href: "/search", label: "Search", show: true },
+    { href: "/tags", label: "Tags", show: true },
+    { href: "/challenges", label: "Challenges", show: true },
+    { href: "/coauthors", label: "Co-authors", show: canWrite },
+    { href: "/series", label: "Series", show: canWrite },
+    { href: "/analytics", label: "Analytics", show: canWrite },
+    { href: "/wallet", label: "Wallet", show: canWrite },
+    { href: "/profile", label: "Streaks and badges", show: !!user },
+    { href: "/connections", label: "Followers and following", show: !!user },
+    { href: "/invitations", label: "Invitations", show: !!user },
+    { href: "/reports", label: "My reports", show: !!user },
+    { href: "/blocked", label: "Blocked people", show: !!user },
+    { href: "/reading", label: "Continue reading", show: !!user },
+    { href: "/shared", label: "Stories I co-write", show: !!user },
+    { href: "/premium", label: "Premium", show: !!user },
+    { href: "/settings", label: "Settings", show: !!user },
+    { href: `/writers/${user?.username}`, label: "My public page", show: !!user },
+    { href: "/admin", label: "Admin", show: !!user && user.adminRank !== null },
+  ].filter((link) => link.show);
 
   async function handleLogout() {
+    setOpen(false);
     await logout();
     router.push("/");
   }
 
   return (
-    <header className="border-b border-stone-200 bg-white/80 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+    <header
+      className="relative z-20 border-b border-stone-200 bg-white"
+      onKeyDown={(event) => {
+        if (event.key === "Escape") setOpen(false);
+      }}
+    >
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
         <div className="flex items-center gap-6">
           <Link href="/" className="text-2xl font-bold tracking-tight">
             Inkwell
           </Link>
           <nav className="hidden gap-4 text-sm sm:flex">
-            <Link href="/challenges" className="hover:underline">Challenges</Link>
-            <Link href="/stories" className="hover:underline">
-              Stories
-            </Link>
-            {user ? (
-              <>
-                <Link href="/premium" className="hover:underline">
-                  Premium
-                </Link>
-                <Link href="/profile" className="hover:underline">Streaks</Link>
-                <Link href="/feed" className="hover:underline">Following</Link>
-                <Link href="/library" className="hover:underline">
-                  Library
-                </Link>
-                {user.writerStatus === "APPROVED" || user.adminRank === "SUPER_ADMIN" ? (
-                  <Link href="/wallet" className="hover:underline">
-                    Wallet
-                  </Link>
-                ) : null}
-                <Link href="/series" className="hover:underline">Series</Link>
-                <Link href="/write" className="hover:underline">
-                  Write
-                </Link>
-                {user.adminRank !== null ? (
-                  <Link href="/admin" className="hover:underline">
-                    Admin
-                  </Link>
-                ) : null}
-              </>
-            ) : null}
+            {main.map((link) => (
+              <Link key={link.href} href={link.href} className="hover:underline">
+                {link.label}
+              </Link>
+            ))}
           </nav>
         </div>
 
@@ -68,22 +80,6 @@ export function Navbar() {
             <>
               <MessagesLink />
               <NotificationBell />
-              <Link href="/settings" className="hidden hover:underline sm:inline">
-                Settings
-              </Link>
-              <Link
-                href={`/writers/${user.username}`}
-                className="hidden text-stone-600 hover:underline sm:inline"
-              >
-                {user.displayName}
-              </Link>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="rounded-lg border border-stone-300 px-3 py-1.5 hover:bg-stone-100"
-              >
-                Sign out
-              </button>
             </>
           ) : (
             <>
@@ -92,14 +88,49 @@ export function Navbar() {
               </Link>
               <Link
                 href="/register"
-                className="rounded-lg bg-stone-900 px-3 py-1.5 text-white hover:bg-stone-700"
+                className="hidden rounded-lg bg-stone-900 px-3 py-1.5 text-white hover:bg-stone-700 sm:inline"
               >
                 Create account
               </Link>
             </>
           )}
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+            className="rounded-lg border border-stone-300 px-3 py-1.5 hover:bg-stone-100"
+          >
+            Menu
+          </button>
         </div>
       </div>
+
+      {open ? (
+        <nav
+          aria-label="Menu"
+          className="absolute right-0 top-full w-full border-b border-stone-200 bg-white p-2 text-sm shadow-lg sm:right-4 sm:w-56 sm:rounded-b-xl sm:border-x"
+        >
+          {main.map((link) => (
+            <Link key={link.href} href={link.href} onClick={() => setOpen(false)} className="block rounded px-3 py-2 hover:bg-stone-100 sm:hidden">
+              {link.label}
+            </Link>
+          ))}
+          {more.map((link) => (
+            <Link key={link.href} href={link.href} onClick={() => setOpen(false)} className="block rounded px-3 py-2 hover:bg-stone-100">
+              {link.label}
+            </Link>
+          ))}
+          {user ? (
+            <button type="button" onClick={handleLogout} className="block w-full rounded px-3 py-2 text-left hover:bg-stone-100">
+              Sign out
+            </button>
+          ) : (
+            <Link href="/register" onClick={() => setOpen(false)} className="block rounded px-3 py-2 hover:bg-stone-100 sm:hidden">
+              Create account
+            </Link>
+          )}
+        </nav>
+      ) : null}
     </header>
   );
 }

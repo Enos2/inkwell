@@ -8,6 +8,7 @@
 "use client";
 
 import { useState } from "react";
+import { useUnsavedWarning } from "@/lib/useUnsavedWarning";
 import { Field, FormMessage, primaryButton } from "@/components/AuthCard";
 import { errorMessage } from "@/lib/api";
 
@@ -51,6 +52,10 @@ export function StoryForm({
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
 
+  const unsaved = useUnsavedWarning(
+    JSON.stringify([title, synopsis, coverUrl, language, kind, isMature, tagText])
+  );
+
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     setError(null);
@@ -70,6 +75,7 @@ export function StoryForm({
           .filter(Boolean),
       });
       setSaved(true);
+      unsaved.markSaved();
     } catch (problem) {
       setError(errorMessage(problem));
     } finally {
@@ -80,7 +86,8 @@ export function StoryForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {error ? <FormMessage kind="error">{error}</FormMessage> : null}
-      {saved ? <FormMessage kind="success">Saved.</FormMessage> : null}
+      {saved && !unsaved.dirty ? <FormMessage kind="success">Saved.</FormMessage> : null}
+      {unsaved.dirty ? <p className="text-sm text-amber-700">You have unsaved changes.</p> : null}
 
       <Field
         label="Title"

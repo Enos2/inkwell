@@ -14,6 +14,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { Field, FormMessage, primaryButton } from "@/components/AuthCard";
 import { api, errorMessage } from "@/lib/api";
+import { useUnsavedWarning } from "@/lib/useUnsavedWarning";
 import { useFetch } from "@/lib/useFetch";
 import type { ChapterReply, StoryDetailReply } from "@/lib/types";
 
@@ -55,6 +56,10 @@ function ChapterForm({
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
 
+  const unsaved = useUnsavedWarning(
+    JSON.stringify([title, content, videoUrl, isMembersOnly, status, scheduledLocal])
+  );
+
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     setError(null);
@@ -85,6 +90,7 @@ function ChapterForm({
           },
         });
         setSaved(true);
+        unsaved.markSaved();
       } else {
         await api(`/stories/${storyId}/chapters`, {
           method: "POST",
@@ -123,7 +129,8 @@ function ChapterForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {error ? <FormMessage kind="error">{error}</FormMessage> : null}
-      {saved ? <FormMessage kind="success">Saved.</FormMessage> : null}
+      {saved && !unsaved.dirty ? <FormMessage kind="success">Saved.</FormMessage> : null}
+      {unsaved.dirty ? <p className="text-sm text-amber-700">You have unsaved changes.</p> : null}
 
       <Field
         label="Chapter title"

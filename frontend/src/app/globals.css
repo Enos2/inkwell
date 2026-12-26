@@ -48,3 +48,85 @@ body {
 
 /* Location: frontend/src/app/globals.css */
 /* End of file: globals.css */
+
+/* Dark mode: the Menu switch sets data-theme="dark", which swaps the colours
+   the pages already use. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0c0a09;
+  --foreground: #f5f5f4;
+  --color-white: #1c1917;
+  --color-stone-50: #0c0a09;
+  --color-stone-100: #292524;
+  --color-stone-200: #383432;
+  --color-stone-300: #57534e;
+  --color-stone-400: #78716c;
+  --color-stone-500: #a8a29e;
+  --color-stone-600: #d6d3d1;
+  --color-stone-700: #e7e5e4;
+  --color-stone-800: #d6d3d1;
+  --color-stone-900: #f5f5f4;
+  --color-red-700: #f87171;
+  --color-amber-700: #fbbf24;
+}
+
+/* A light reading theme stays light, whatever the rest of the site does. */
+:root[data-theme="dark"] :is(.reader-light, .reader-sepia, .reader-system) {
+  color-scheme: light;
+  --color-white: #ffffff;
+  --color-stone-50: #fafaf9;
+  --color-stone-100: #f5f5f4;
+  --color-stone-200: #e7e5e4;
+  --color-stone-300: #d6d3d1;
+  --color-stone-400: #a8a29e;
+  --color-stone-500: #78716c;
+  --color-stone-600: #57534e;
+  --color-stone-700: #44403c;
+  --color-stone-800: #292524;
+  --color-stone-900: #1c1917;
+  --color-red-700: #b91c1c;
+  --color-amber-700: #b45309;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="dark"] .reader-system {
+    color-scheme: dark;
+    --color-white: #1c1917;
+    --color-stone-100: #292524;
+    --color-stone-200: #383432;
+    --color-stone-300: #57534e;
+    --color-stone-500: #a8a29e;
+    --color-stone-900: #f5f5f4;
+  }
+}
+
+/* Dark mode for the coloured boxes and buttons (messages, warnings, notices). */
+:root[data-theme="dark"] {
+  --color-red-50: #2a1212; --color-red-100: #3f1717; --color-red-300: #7f1d1d;
+  --color-red-600: #ef4444; --color-red-700: #f87171; --color-red-800: #fca5a5;
+  --color-amber-50: #2a1f0a; --color-amber-100: #3b2a0b; --color-amber-300: #92400e; --color-amber-400: #b45309;
+  --color-amber-700: #fbbf24; --color-amber-800: #fcd34d; --color-amber-900: #fde68a;
+  --color-emerald-50: #06251c; --color-emerald-100: #063a2b;
+  --color-emerald-700: #34d399; --color-emerald-800: #6ee7b7; --color-emerald-900: #a7f3d0;
+  --color-sky-50: #0b2233; --color-sky-100: #0c3048;
+  --color-sky-800: #7dd3fc; --color-sky-900: #bae6fd;
+}
+
+:root[data-theme="dark"] :is(.reader-light, .reader-sepia, .reader-system) {
+  --color-red-50: #fef2f2; --color-red-100: #fee2e2; --color-red-300: #fca5a5;
+  --color-red-600: #dc2626; --color-red-700: #b91c1c; --color-red-800: #991b1b;
+  --color-amber-50: #fffbeb; --color-amber-100: #fef3c7; --color-amber-300: #fcd34d; --color-amber-400: #fbbf24;
+  --color-amber-700: #b45309; --color-amber-800: #92400e; --color-amber-900: #78350f;
+  --color-emerald-50: #ecfdf5; --color-emerald-100: #d1fae5;
+  --color-emerald-700: #047857; --color-emerald-800: #065f46; --color-emerald-900: #064e3b;
+  --color-sky-50: #f0f9ff; --color-sky-100: #e0f2fe;
+  --color-sky-800: #075985; --color-sky-900: #0c4a6e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="dark"] .reader-system {
+    --color-red-50: #2a1212; --color-red-100: #3f1717; --color-red-700: #f87171; --color-red-800: #fca5a5;
+    --color-amber-100: #3b2a0b; --color-amber-800: #fcd34d;
+    --color-emerald-100: #063a2b; --color-emerald-800: #6ee7b7;
+  }
+}

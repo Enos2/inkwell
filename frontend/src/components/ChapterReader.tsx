@@ -14,6 +14,8 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
+import { ChapterExtras } from "@/components/ChapterExtras";
+import { ParagraphThread } from "@/components/ParagraphThread";
 import { AdSlot } from "@/components/AdSlot";
 import { Comments } from "@/components/Comments";
 import { api } from "@/lib/api";
@@ -258,6 +260,12 @@ export function ChapterReader() {
           {chapter.number}. {chapter.title}
         </h1>
 
+        <ChapterExtras
+          content={chapter.content}
+          previousHref={previous ? `/stories/${story.slug}/chapters/${previous.number}` : null}
+          nextHref={next ? `/stories/${story.slug}/chapters/${next.number}` : null}
+        />
+
         {chapter.videoEmbedUrl ? (
           <div className="mt-6 aspect-video overflow-hidden rounded-xl">
             <iframe
@@ -281,9 +289,11 @@ export function ChapterReader() {
           }}
         >
           {paragraphs.map((paragraph, index) => (
-            <p key={index} className="mb-5 whitespace-pre-line">
-              {paragraph}
-            </p>
+            <div key={index} className="mb-5">
+              <p className="whitespace-pre-line">
+              {paragraph}</p>
+              <ParagraphThread storyId={chapter.storyId} chapterId={chapter.id} index={index} />
+            </div>
           ))}
         </article>
 
