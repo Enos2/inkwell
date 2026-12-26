@@ -1,11 +1,12 @@
 // Project: Inkwell
 // Location: backend/services/readingList.service.ts
 // Purpose: Readers' own named story lists. Anyone with a list's address can read
-// it; only its owner can change it. Only published stories are shown.
+// it; only its owner can change it. Stories that are unpublished or by banned
+// authors are never shown, and mature ones only to the list's owner.
 
 import { prisma } from "../config/prisma";
 import { AppError } from "../utils/errors";
-import { formatStoryCard, storyCardSelect } from "./storyCard";
+import { formatStoryCard, liveStoryWhere, storyCardSelect } from "./storyCard";
 
 async function assertOwner(userId: string, id: string) {
   const list = await prisma.readingList.findFirst({ where: { id, userId } });
@@ -16,7 +17,12 @@ export async function myLists(userId: string) {
   const lists = await prisma.readingList.findMany({
     where: { userId },
     orderBy: { createdAt: "desc" },
-    select: { id: true, title: true, _count: { select: { items: true } } },
+    select: {
+      id: true,
+      title: true,
+      // Count only what the list would show.
+      _count: { select: { items: { where: { story: liveStoryWhere(true) } } } },
+    },
   });
   return { lists };
 }
@@ -31,23 +37,20 @@ export async function createList(userId: string, title: string) {
 export async function getList(id: string, viewerId: string | null) {
   const list = await prisma.readingList.findUnique({
     where: { id },
-    select: {
-      title: true,
-      userId: true,
-      user: { select: { displayName: true } },
-      items: {
-        where: { story: { status: "PUBLISHED" } },
-        orderBy: { addedAt: "asc" },
-        select: { story: { select: storyCardSelect } },
-      },
-    },
+    select: { title: true, userId: true, user: { select: { displayName: true } } },
   });
   if (!list) throw new AppError("Reading list not found", 404);
+  const isMine = list.userId === viewerId;
+  const items = await prisma.readingListItem.findMany({
+    where: { listId: id, story: liveStoryWhere(isMine) },
+    orderBy: { addedAt: "asc" },
+    select: { story: { select: storyCardSelect } },
+  });
   return {
     title: list.title,
     owner: list.user.displayName,
-    isMine: list.userId === viewerId,
-    stories: list.items.map((item) => formatStoryCard(item.story)),
+    isMine,
+    stories: items.map((item) => formatStoryCard(item.story)),
   };
 }
 
@@ -59,7 +62,7 @@ export async function deleteList(userId: string, id: string) {
 
 export async function addStory(userId: string, listId: string, storyId: string) {
   await assertOwner(userId, listId);
-  const story = await prisma.story.findFirst({ where: { id: storyId, status: "PUBLISHED" } });
+  const story = await prisma.story.findFirst({ where: { id: storyId, ...liveStoryWhere(true) } });
   if (!story) throw new AppError("Story not found", 404);
   await prisma.readingListItem.upsert({
     where: { listId_storyId: { listId, storyId } },
