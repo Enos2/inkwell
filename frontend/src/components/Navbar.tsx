@@ -12,6 +12,7 @@ import { useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { MessagesLink } from "@/components/MessagesLink";
 import { NotificationBell } from "@/components/NotificationBell";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export function Navbar() {
   const { user, ready, logout } = useAuth();
@@ -116,6 +117,7 @@ export function Navbar() {
               {link.label}
             </Link>
           ))}
+          <ThemeToggle />
           {more.map((link) => (
             <Link key={link.href} href={link.href} onClick={() => setOpen(false)} className="block rounded px-3 py-2 hover:bg-stone-100">
               {link.label}
