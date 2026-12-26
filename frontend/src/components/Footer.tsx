@@ -9,6 +9,7 @@ const links = [
   ["/about", "About"],
   ["/discover", "Discover"],
   ["/writing-guide", "Writing guide"],
+  ["/export", "Export your writing"],
   ["/help", "Help"],
   ["/contact", "Contact"],
   ["/safety", "Safety"],
