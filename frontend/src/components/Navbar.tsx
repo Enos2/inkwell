@@ -30,6 +30,7 @@ export function Navbar() {
   const more = [
     { href: "/search", label: "Search", show: true },
     { href: "/tags", label: "Tags", show: true },
+    { href: "/lists", label: "Reading lists", show: !!user },
     { href: "/challenges", label: "Challenges", show: true },
     { href: "/coauthors", label: "Co-authors", show: canWrite },
     { href: "/series", label: "Series", show: canWrite },
