@@ -1,9 +1,12 @@
 // Project: Inkwell
 // Location: frontend/src/components/Footer.tsx
-// Purpose: The grouped links at the bottom of every page, and the cookie notice.
+// Purpose: The grouped links at the bottom of every page. It also carries the
+// site-wide helpers: cookie notice, offline warning and search shortcut.
 
 import Link from "next/link";
 import { CookieNotice } from "@/components/CookieNotice";
+import { OfflineNotice } from "@/components/OfflineNotice";
+import { SearchShortcut } from "@/components/SearchShortcut";
 
 const groups = [
   {
@@ -57,6 +60,8 @@ export function Footer() {
       </div>
       <p className="mt-8 text-center">&copy; Inkwell</p>
       <CookieNotice />
+      <OfflineNotice />
+      <SearchShortcut />
     </footer>
   );
 }
