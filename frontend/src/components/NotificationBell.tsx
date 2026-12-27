@@ -17,6 +17,14 @@ import { timeAgo } from "@/lib/time";
 import { useFetch } from "@/lib/useFetch";
 import type { NotificationItem } from "@/lib/types";
 
+// Turns a notification's link into a page on this website. Some older links are
+// named differently, and anything that is not a path on this site is ignored.
+function pageFor(link: string) {
+  if (!link.startsWith("/") || link.startsWith("//") || link.includes("\\")) return null;
+  if (link === "/collaborations/invitations") return "/invitations";
+  return link.replace(/^\/users\//, "/writers/");
+}
+
 export function NotificationBell() {
   const { user } = useAuth();
   const router = useRouter();
@@ -53,9 +61,8 @@ export function NotificationBell() {
       );
       setReload((current) => current + 1);
     }
-    if (item.link && item.link.startsWith("/stories/")) {
-      router.push(item.link);
-    }
+    const page = item.link ? pageFor(item.link) : null;
+    if (page) router.push(page);
   }
 
   async function markAllRead() {
