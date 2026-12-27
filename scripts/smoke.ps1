@@ -11,7 +11,7 @@ param(
 $Site = $Site.TrimEnd('/')
 $Api = $Api.TrimEnd('/')
 $addresses = @(
-  "$Api/health", "$Api/stories?limit=1", "$Site/", "$Site/stories",
+  "$Api/health/ready", "$Api/stories?limit=1", "$Site/", "$Site/stories",
   "$Site/terms", "$Site/privacy", "$Site/sitemap.xml"
 )
 
