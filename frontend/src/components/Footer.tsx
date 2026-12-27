@@ -12,6 +12,7 @@ const groups = [
   {
     title: "Read",
     links: [
+      ["/me", "Your dashboard"],
       ["/discover", "Discover"],
       ["/surprise", "Surprise me"],
       ["/reading-goal", "Reading goal"],
@@ -20,9 +21,11 @@ const groups = [
   {
     title: "Write",
     links: [
-      ["/writing-guide", "Writing guide"],
+      ["/desk", "Writer's desk"],
+      ["/check", "Chapter checker"],
       ["/prompts", "Writing prompts"],
       ["/sprint", "Writing sprint"],
+      ["/writing-guide", "Writing guide"],
       ["/export", "Export your writing"],
       ["/analytics/download", "Download your numbers"],
     ],
