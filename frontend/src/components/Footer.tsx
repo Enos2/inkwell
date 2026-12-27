@@ -21,6 +21,8 @@ const groups = [
     title: "Write",
     links: [
       ["/writing-guide", "Writing guide"],
+      ["/prompts", "Writing prompts"],
+      ["/sprint", "Writing sprint"],
       ["/export", "Export your writing"],
       ["/analytics/download", "Download your numbers"],
     ],
