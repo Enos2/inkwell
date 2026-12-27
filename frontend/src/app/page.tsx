@@ -1,10 +1,11 @@
 // Project: Inkwell
 // Location: frontend/src/app/page.tsx
-// Purpose: The Inkwell home page: a welcome message with two buttons, followed by
-// rows of featured stories, trending stories and the latest updates, all loaded
-// live from the backend.
+// Purpose: The Inkwell home page: a welcome message with two buttons, a continue
+// reading banner for signed-in readers, and rows of featured, trending,
+// recommended and newly updated stories.
 
 import Link from "next/link";
+import { ContinueBanner } from "@/components/ContinueBanner";
 import { StoryRow } from "@/components/StoryRow";
 
 export default function HomePage() {
@@ -34,6 +35,8 @@ export default function HomePage() {
         </div>
       </section>
 
+      <ContinueBanner />
+
       <StoryRow
         title="Featured"
         path="/featured?limit=4"
@@ -45,7 +48,10 @@ export default function HomePage() {
         emptyText="Nothing is trending yet. Be the first to publish a story."
       />
       <StoryRow
-        title="Recommended for you" path="/discover/recommended?limit=4" emptyText="Nothing to recommend yet." />
+        title="Recommended for you"
+        path="/discover/recommended?limit=4"
+        emptyText="Nothing to recommend yet."
+      />
       <StoryRow
         title="Latest updates"
         path="/discover/latest?limit=4"
