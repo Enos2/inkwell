@@ -6,7 +6,22 @@ import type { MetadataRoute } from "next";
 import { readPublic } from "@/lib/shareData";
 import { SITE_URL } from "@/lib/site";
 
-const PAGES = ["", "/stories", "/discover", "/challenges", "/about", "/help", "/guidelines", "/terms", "/privacy"];
+const PAGES = [
+  "",
+  "/stories",
+  "/discover",
+  "/tags",
+  "/challenges",
+  "/about",
+  "/help",
+  "/contact",
+  "/safety",
+  "/guidelines",
+  "/copyright",
+  "/writing-guide",
+  "/terms",
+  "/privacy",
+];
 const MAX_PAGES = 20;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
