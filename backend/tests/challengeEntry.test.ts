@@ -29,7 +29,7 @@ describe("challenge entries", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     db.challenge.findUnique.mockResolvedValue(challenge(-1, 1));
-    db.story.findUnique.mockResolvedValue({ id: "story", authorId: "me" });
+    db.story.findUnique.mockResolvedValue({ id: "story", authorId: "me", status: "PUBLISHED" });
     db.challengeEntry.count.mockResolvedValue(0);
   });
 
@@ -49,9 +49,15 @@ describe("challenge entries", () => {
     db.story.findUnique.mockResolvedValue({ id: "story", authorId: "them" });
     await expect(enterChallenge(me, "slug", "story")).rejects.toThrow("your own stories");
 
-    db.story.findUnique.mockResolvedValue({ id: "story", authorId: "me" });
+    db.story.findUnique.mockResolvedValue({ id: "story", authorId: "me", status: "PUBLISHED" });
     db.challengeEntry.count.mockResolvedValue(3);
     await expect(enterChallenge(me, "slug", "story")).rejects.toThrow("up to 3");
+    expect(db.challengeEntry.create).not.toHaveBeenCalled();
+  });
+
+  it("refuses a story that is not published", async () => {
+    db.story.findUnique.mockResolvedValue({ id: "story", authorId: "me", status: "DRAFT" });
+    await expect(enterChallenge(me, "slug", "story")).rejects.toThrow("Publish this story");
     expect(db.challengeEntry.create).not.toHaveBeenCalled();
   });
 

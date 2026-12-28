@@ -156,11 +156,15 @@ export async function enterChallenge(
 
   const story = await prisma.story.findUnique({
     where: { id: storyId },
-    select: { id: true, authorId: true },
+    select: { id: true, authorId: true, status: true },
   });
   if (!story) throw new AppError("Story not found", 404);
   if (story.authorId !== user.id) {
     throw new AppError("You can only enter your own stories", 403);
+  }
+
+  if (story.status !== "PUBLISHED") {
+    throw new AppError("Publish this story before entering it", 400);
   }
 
   const entered = await prisma.challengeEntry.count({
