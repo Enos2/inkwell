@@ -2,7 +2,8 @@
 // Location: frontend/src/app/layout.tsx
 // Purpose: The frame around every page of the Inkwell website. It sets the page
 // title, loads the styles, and wraps each page with the login state, the
-// announcement banner (or maintenance page), the navigation bar and the footer.
+// announcement banner (or maintenance page), a skip link for keyboard users, the
+// navigation bar and the footer.
 // It uses the computer's own fonts, so nothing is downloaded from Google.
 
 import type { Metadata } from "next";
@@ -39,8 +40,16 @@ export default function RootLayout({
         <AuthProvider>
           <Suspense fallback={<p className="p-6 text-stone-500">Loading...</p>}>
             <SiteGate>
+              <a
+                href="#content"
+                className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-stone-900 focus:px-4 focus:py-2 focus:text-white"
+              >
+                Skip to content
+              </a>
               <Navbar />
-              <main>{children}</main>
+              <main id="content" tabIndex={-1} className="outline-none">
+                {children}
+              </main>
               <Footer />
               <ScrollHelpers />
             </SiteGate>
