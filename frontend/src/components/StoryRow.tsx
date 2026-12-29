@@ -31,8 +31,8 @@ export function StoryRow({
     data?.stories ?? data?.items?.map((item) => item.story) ?? [];
 
   return (
-    <section className="mt-10">
-      <h2 className="mb-4 text-xl font-semibold">{title}</h2>
+    <section className="mt-14">
+      <h2 className="mb-5 border-b border-stone-300 pb-2 text-2xl font-semibold">{title}</h2>
       {loading ? (
         <p className="text-stone-500">Loading...</p>
       ) : error ? (
@@ -40,7 +40,7 @@ export function StoryRow({
       ) : stories.length === 0 ? (
         <p className="text-stone-500">{emptyText}</p>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
           {stories.map((story) => (
             <StoryCard key={story.id} story={story} />
           ))}

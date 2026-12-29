@@ -11,25 +11,19 @@ import { StoryRow } from "@/components/StoryRow";
 export default function HomePage() {
   return (
     <div className="mx-auto max-w-6xl px-4 pb-16">
-      <section className="py-14 text-center">
-        <h1 className="text-4xl font-bold sm:text-5xl">
-          Where stories find their readers
+      <section className="max-w-3xl py-14 sm:py-20">
+        <h1 className="text-5xl font-semibold leading-[1.05] sm:text-7xl">
+          Read a chapter. Come back for the next.
         </h1>
-        <p className="mx-auto mt-5 max-w-2xl text-lg text-stone-600">
-          Read stories from writers around the world, or share your own, chapter
-          by chapter. Follow your favourite authors and support them directly.
+        <p className="mt-6 max-w-xl text-lg text-stone-600">
+          Stories published one chapter at a time, by writers you can follow and
+          support directly.
         </p>
-        <div className="mt-8 flex justify-center gap-3">
-          <Link
-            href="/stories"
-            className="rounded-lg bg-stone-900 px-6 py-3 text-white hover:bg-stone-700"
-          >
-            Start reading
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link href="/stories" className="rounded-md bg-stone-900 px-6 py-3 text-white hover:bg-stone-700">
+            Browse stories
           </Link>
-          <Link
-            href="/register"
-            className="rounded-lg border border-stone-300 px-6 py-3 hover:bg-stone-100"
-          >
+          <Link href="/write" className="rounded-md border border-stone-400 px-6 py-3 hover:bg-stone-100">
             Start writing
           </Link>
         </div>

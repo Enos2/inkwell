@@ -189,7 +189,7 @@ export function ProfileView() {
         ) : stories.data.stories.length === 0 ? (
           <p className="text-stone-500">No published stories yet.</p>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
             {stories.data.stories.map((story) => (
               <StoryCard key={story.id} story={story} />
             ))}

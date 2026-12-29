@@ -130,3 +130,17 @@ body {
     --color-emerald-100: #063a2b; --color-emerald-800: #6ee7b7;
   }
 }
+
+/* Inkwell type: headings and book covers are set in a bookish serif already on
+   the reader's device, so nothing is downloaded. */
+h1,
+h2,
+.book-title {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  letter-spacing: -0.01em;
+}
+
+:focus-visible {
+  outline: 2px solid #3b5bdb;
+  outline-offset: 2px;
+}

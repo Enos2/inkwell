@@ -256,9 +256,11 @@ export function ChapterReader() {
           </div>
         ) : null}
 
-        <h1 className="mt-10 text-3xl font-bold">
-          {chapter.number}. {chapter.title}
-        </h1>
+        <header className="mt-14 text-center">
+          <p className="opacity-70">Chapter {chapter.number}</p>
+          <h1 className="mt-2 text-4xl font-semibold leading-tight sm:text-5xl">{chapter.title}</h1>
+          <hr className="mx-auto mt-6 w-16 border-current opacity-40" />
+        </header>
 
         <ChapterExtras
           content={chapter.content}
@@ -305,7 +307,7 @@ export function ChapterReader() {
               href={`/stories/${story.slug}/chapters/${previous.number}`}
               className="rounded-lg border border-current px-4 py-2"
             >
-              &larr; {previous.title}
+              Previous: {previous.title}
             </Link>
           ) : (
             <span />
@@ -313,9 +315,9 @@ export function ChapterReader() {
           {next ? (
             <Link
               href={`/stories/${story.slug}/chapters/${next.number}`}
-              className="rounded-lg border border-current px-4 py-2"
+              className="rounded-md border-2 border-current px-6 py-3 text-base font-semibold"
             >
-              {next.title} &rarr;
+              Next chapter: {next.title}
             </Link>
           ) : (
             <Link

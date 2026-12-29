@@ -41,3 +41,8 @@ readingListRouter.delete("/:listId/stories/:storyId", authenticate, asyncHandler
 
 // Location: backend/routes/readingList.routes.ts
 // End of file: readingList.routes.ts
+
+readingListRouter.patch("/:listId", authenticate, asyncHandler(async (req, res) => {
+  const { title } = createBody.parse(req.body);
+  res.json(await lists.renameList(getAuthUser(res).id, id.parse(req.params.listId), title));
+}));

@@ -80,3 +80,9 @@ export async function removeStory(userId: string, listId: string, storyId: strin
 
 // Location: backend/services/readingList.service.ts
 // End of file: readingList.service.ts
+
+export async function renameList(userId: string, id: string, title: string) {
+  await assertOwner(userId, id);
+  await prisma.readingList.update({ where: { id }, data: { title } });
+  return { ok: true };
+}

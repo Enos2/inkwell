@@ -23,7 +23,7 @@ const field = "rounded-lg border border-stone-300 bg-white px-3 py-2";
 function useChange() {
   const [reloadKey, setReloadKey] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  async function change(path: string, method: "POST" | "PUT" | "DELETE", body?: object) {
+  async function change(path: string, method: "POST" | "PUT" | "PATCH" | "DELETE", body?: object) {
     setError(null);
     try {
       await api(path, { method, body });
@@ -66,6 +66,16 @@ export function MyLists() {
             <Link href={`/lists/${item.id}`} className="font-semibold hover:underline">
               {item.title} ({item._count.items})
             </Link>
+            <button
+              type="button"
+              className="ml-auto text-sm underline"
+              onClick={() => {
+                const next = window.prompt("New name", item.title)?.trim();
+                if (next) change(`/lists/${item.id}`, "PATCH", { title: next });
+              }}
+            >
+              Rename
+            </button>
             <button
               type="button"
               className="text-sm text-red-700 underline"

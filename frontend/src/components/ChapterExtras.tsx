@@ -34,7 +34,7 @@ export function ChapterExtras({ content, previousHref, nextHref }: {
   if (words === 0) return null;
 
   return (
-    <p className="mt-2 text-sm opacity-70">
+    <p className="mt-3 text-center text-sm opacity-70">
       About {Math.max(1, Math.round(words / WORDS_PER_MINUTE))} min read
     </p>
   );

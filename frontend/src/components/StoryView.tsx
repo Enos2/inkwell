@@ -12,6 +12,7 @@ import { AddToList } from "@/components/ReadingLists";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { StoryRow } from "@/components/StoryRow";
+import { BookCover } from "@/components/BookCover";
 import { AdSlot } from "@/components/AdSlot";
 import { Comments } from "@/components/Comments";
 import { StoryActions } from "@/components/StoryActions";
@@ -49,21 +50,10 @@ export function StoryView() {
     <div className="mx-auto max-w-4xl px-4 py-10">
       <AdSlot placement="TOP_BANNER" tags={details.tags.map((tag) => tag.slug)} />
       <div className="flex flex-col gap-6 sm:flex-row">
-        {details.coverUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={details.coverUrl}
-            alt=""
-            className="h-64 w-44 shrink-0 rounded-xl object-cover"
-          />
-        ) : (
-          <div className="flex h-64 w-44 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-stone-700 to-stone-900 text-6xl font-bold text-white/80">
-            {details.title.slice(0, 1).toUpperCase()}
-          </div>
-        )}
+        <BookCover story={details} className="w-48 shrink-0 self-start" />
 
         <div>
-          <h1 className="text-3xl font-bold">{details.title}</h1>
+          <h1 className="text-4xl font-semibold leading-tight sm:text-5xl">{details.title}</h1>
           {story.data.series ? (
             <Link href={`/series/${story.data.series.slug}`} className="text-sm underline">
               Part of the series: {story.data.series.title}
