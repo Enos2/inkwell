@@ -25,26 +25,38 @@ const TABS = [
   ["past", "Ended"],
 ] as const;
 
+const DAY = 24 * 60 * 60 * 1000;
+
+// How long is left, or when it starts or ended, in plain words.
+function timing(challenge: Challenge, now: number) {
+  const date = (value: string) => new Date(value).toLocaleDateString();
+  if (challenge.status === "past") return `Ended ${date(challenge.endsAt)}`;
+  if (challenge.status === "upcoming") return `Starts ${date(challenge.startsAt)}`;
+  const days = Math.ceil((new Date(challenge.endsAt).getTime() - now) / DAY);
+  return days <= 1 ? "Ends within a day" : `${days} days left`;
+}
+
 export function ChallengeList() {
+  // Read once when the page opens, so drawing the list stays predictable.
+  const [now] = useState(() => Date.now());
   const [status, setStatus] = useState<Challenge["status"]>("active");
   const list = useFetch<{ challenges: Challenge[] }>(
     `/challenges?status=${status}&limit=50`
   );
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
-      <h1 className="text-3xl font-bold">Writing challenges</h1>
-      <div className="mt-6 flex gap-2">
+    <div className="mx-auto max-w-4xl px-4 py-12">
+      <h1 className="font-serif text-4xl font-semibold sm:text-5xl">Writing challenges</h1>
+      <p className="mt-3 text-stone-600">A prompt, a deadline and other writers to share it with.</p>
+      <div className="mt-8 flex gap-6 border-b border-stone-300">
         {TABS.map(([value, label]) => (
           <button
             key={value}
             type="button"
             aria-pressed={status === value}
             onClick={() => setStatus(value)}
-            className={`rounded-lg border px-3 py-1.5 text-sm ${
-              status === value
-                ? "border-stone-900 bg-stone-900 text-white"
-                : "border-stone-300 hover:bg-stone-100"
+            className={`-mb-px border-b-2 pb-2 ${
+              status === value ? "border-stone-900 font-semibold" : "border-transparent text-stone-500"
             }`}
           >
             {label}
@@ -59,21 +71,18 @@ export function ChallengeList() {
       ) : list.data.challenges.length === 0 ? (
         <p className="mt-8 text-stone-500">No challenges here yet.</p>
       ) : (
-        <ul className="mt-8 space-y-3">
+        <ul className="mt-8 grid gap-5 sm:grid-cols-2">
           {list.data.challenges.map((challenge) => (
             <li key={challenge.id}>
               <Link
                 href={`/challenges/${challenge.slug}`}
-                className="block rounded-xl border border-stone-200 bg-white p-4 hover:shadow-md"
+                className="flex h-full flex-col rounded-md border border-stone-200 border-l-4 border-l-stone-900 bg-white p-5 hover:shadow-md"
               >
-                <p className="font-semibold">{challenge.title}</p>
-                <p className="mt-1 line-clamp-2 text-sm text-stone-600">
-                  {challenge.prompt}
-                </p>
-                <p className="mt-2 text-xs text-stone-500">
-                  {new Date(challenge.startsAt).toLocaleDateString()} to{" "}
-                  {new Date(challenge.endsAt).toLocaleDateString()} &middot;
-                  entries: {challenge.entryCount}
+                <p className="text-sm font-semibold text-stone-500">{timing(challenge, now)}</p>
+                <p className="mt-2 font-serif text-2xl font-semibold">{challenge.title}</p>
+                <p className="mt-2 line-clamp-3 font-serif text-stone-600">{challenge.prompt}</p>
+                <p className="mt-auto pt-4 text-sm text-stone-500">
+                  {challenge.entryCount} {challenge.entryCount === 1 ? "entry" : "entries"}
                 </p>
               </Link>
             </li>

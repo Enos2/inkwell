@@ -1,7 +1,7 @@
 // Project: Inkwell
 // Location: frontend/src/components/LibraryList.tsx
-// Purpose: The reader's library: every story they saved, with how far they have
-// read, a Continue reading (or Start reading) button, and a Remove button. People
+// Purpose: The reader's library: every story they saved, shown as books with how
+// far they have read, a Continue (or Start) button, and a Remove button. People
 // who are not signed in are asked to sign in.
 
 "use client";
@@ -9,6 +9,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
+import { BookCover } from "@/components/BookCover";
 import { api } from "@/lib/api";
 import { useFetch } from "@/lib/useFetch";
 import type { LibraryItem } from "@/lib/types";
@@ -47,10 +48,10 @@ export function LibraryList() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
-      <h1 className="text-3xl font-bold">Your library</h1>
+    <div className="mx-auto max-w-5xl px-4 py-12">
+      <h1 className="font-serif text-4xl font-semibold sm:text-5xl">Your library</h1>
 
-      <div className="mt-8">
+      <div className="mt-8 border-t border-stone-300 pt-8">
         {library.error ? (
           <p className="text-red-700">{library.error}</p>
         ) : !library.data ? (
@@ -69,48 +70,37 @@ export function LibraryList() {
             </Link>
           </div>
         ) : (
-          <ul className="divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white">
-            {library.data.library.map(({ story, progress }) => (
-              <li
-                key={story.id}
-                className="flex flex-wrap items-center justify-between gap-3 px-4 py-4"
-              >
-                <div>
-                  <Link
-                    href={`/stories/${story.slug}`}
-                    className="font-semibold hover:underline"
-                  >
-                    {story.title}
+          <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
+            {library.data.library.map(({ story, progress }) => {
+              // Finished chapters plus how far into the current one.
+              const read = progress
+                ? Math.min(100, Math.round(((progress.chapter.number - 1 + progress.position) / Math.max(1, story.chapterCount)) * 100))
+                : 0;
+              return (
+                <li key={story.id} className="flex flex-col">
+                  <Link href={`/stories/${story.slug}`} className="group">
+                    <BookCover story={story} className="w-full max-w-56" />
+                    <p className="mt-3 font-semibold leading-snug group-hover:underline">{story.title}</p>
                   </Link>
-                  <p className="mt-1 text-sm text-stone-500">
-                    by {story.author.displayName} &middot; {story.chapterCount}{" "}
-                    {story.chapterCount === 1 ? "chapter" : "chapters"}
-                    {progress
-                      ? ` \u00b7 you are at chapter ${progress.chapter.number} (${Math.round(progress.position * 100)}%)`
-                      : ""}
+                  <p className="text-sm text-stone-600">{story.author.displayName}</p>
+                  <progress aria-label={`${story.title}: ${read}% read`} max={100} value={read} className="mt-2 h-1.5 w-full max-w-56 accent-stone-900" />
+                  <p className="text-xs text-stone-500">
+                    {progress ? `Chapter ${progress.chapter.number} of ${story.chapterCount}` : "Not started"}
                   </p>
-                </div>
-                <div className="flex gap-2 text-sm">
-                  <Link
-                    href={
-                      progress
-                        ? `/stories/${story.slug}/chapters/${progress.chapter.number}`
-                        : `/stories/${story.slug}`
-                    }
-                    className="rounded-lg bg-stone-900 px-3 py-1.5 text-white hover:bg-stone-700"
-                  >
-                    {progress ? "Continue reading" : "Start reading"}
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => remove(story.id)}
-                    className="rounded-lg border border-stone-300 px-3 py-1.5 hover:bg-stone-100"
-                  >
-                    Remove
-                  </button>
-                </div>
-              </li>
-            ))}
+                  <div className="mt-auto flex flex-wrap gap-3 pt-3 text-sm">
+                    <Link
+                      href={progress ? `/stories/${story.slug}/chapters/${progress.chapter.number}` : `/stories/${story.slug}`}
+                      className="rounded-md bg-stone-900 px-3 py-1.5 text-white hover:bg-stone-700"
+                    >
+                      {progress ? "Continue" : "Start"}
+                    </Link>
+                    <button type="button" onClick={() => remove(story.id)} className="underline">
+                      Remove
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>

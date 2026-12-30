@@ -7,7 +7,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { MessagesLink } from "@/components/MessagesLink";
@@ -17,6 +17,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 export function Navbar() {
   const { user, ready, logout } = useAuth();
   const router = useRouter();
+  const path = usePathname();
   const [open, setOpen] = useState(false);
 
   const canWrite = user?.writerStatus === "APPROVED" || user?.adminRank === "SUPER_ADMIN";
@@ -65,12 +66,17 @@ export function Navbar() {
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
         <div className="flex items-center gap-6">
-          <Link href="/" className="text-2xl font-bold tracking-tight">
+          <Link href="/" className="font-serif text-2xl font-semibold">
             Inkwell
           </Link>
           <nav className="hidden gap-4 text-sm sm:flex">
             {main.map((link) => (
-              <Link key={link.href} href={link.href} className="hover:underline">
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={path.startsWith(link.href) ? "page" : undefined}
+                className="border-b-2 border-transparent py-1 hover:border-stone-300 aria-[current=page]:border-stone-900 aria-[current=page]:font-semibold"
+              >
                 {link.label}
               </Link>
             ))}

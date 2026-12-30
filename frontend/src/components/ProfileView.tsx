@@ -87,7 +87,7 @@ export function ProfileView() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
-      <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
+      <div className="flex flex-col gap-6 border-b border-stone-300 pb-8 sm:flex-row sm:items-start">
         {profile.avatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -102,7 +102,7 @@ export function ProfileView() {
         )}
 
         <div className="flex-1">
-          <h1 className="text-3xl font-bold">{profile.displayName}</h1>
+          <h1 className="font-serif text-4xl font-semibold sm:text-5xl">{profile.displayName}</h1>
           <p className="text-stone-500">
             @{profile.username}
             {profile.country ? ` \u00b7 ${profile.country}` : ""}
@@ -118,7 +118,7 @@ export function ProfileView() {
           </p>
 
           {profile.bio ? (
-            <p className="mt-4 whitespace-pre-line text-stone-700">{profile.bio}</p>
+            <p className="mt-4 max-w-2xl whitespace-pre-line font-serif text-lg leading-relaxed text-stone-700">{profile.bio}</p>
           ) : null}
 
           {safeLinks.length > 0 ? (
@@ -147,10 +147,10 @@ export function ProfileView() {
                 type="button"
                 disabled={busy}
                 onClick={toggleFollow}
-                className={`rounded-lg border px-5 py-2 text-sm disabled:opacity-60 ${
+                className={`rounded-md border px-6 py-2.5 font-semibold disabled:opacity-60 ${
                   isFollowing
-                    ? "border-stone-900 bg-stone-900 text-white"
-                    : "border-stone-300 hover:bg-stone-100"
+                    ? "border-stone-300 hover:bg-stone-100"
+                    : "border-stone-900 bg-stone-900 text-white hover:bg-stone-700"
                 }`}
               >
                 {isFollowing ? "Following" : "Follow"}

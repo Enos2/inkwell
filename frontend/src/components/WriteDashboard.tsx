@@ -1,14 +1,20 @@
 // Project: Inkwell
 // Location: frontend/src/components/WriteDashboard.tsx
-// Purpose: The writer's home: every story they have written (drafts, published
-// and hidden) with its status, chapters and reads, a button to start a new story,
-// links to edit each one or see it as readers do, and a link to analytics.
+// Purpose: The writer's home: totals across their stories, then every story
+// (drafts, published and hidden) with its status, chapters and reads, a button to
+// start a new story, links to edit or view each one, and a link to analytics.
 
 "use client";
 
 import Link from "next/link";
 import { useFetch } from "@/lib/useFetch";
 import type { MyStoriesReply, StoryStatus } from "@/lib/types";
+
+const SPINES: Record<StoryStatus, string> = {
+  DRAFT: "border-l-amber-700",
+  PUBLISHED: "border-l-stone-900",
+  HIDDEN: "border-l-red-700",
+};
 
 const STATUS_STYLES: Record<StoryStatus, string> = {
   DRAFT: "bg-amber-100 text-amber-800",
@@ -19,10 +25,18 @@ const STATUS_STYLES: Record<StoryStatus, string> = {
 export function WriteDashboard() {
   const mine = useFetch<MyStoriesReply>("/stories/mine?limit=50");
 
+  const stories = mine.data?.stories ?? [];
+  const totals = [
+    ["Stories", stories.length],
+    ["Published chapters", stories.reduce((sum, story) => sum + story.chapterCount, 0)],
+    ["Reads", stories.reduce((sum, story) => sum + story.viewCount, 0)],
+    ["Likes", stories.reduce((sum, story) => sum + story.likeCount, 0)],
+  ] as const;
+
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-3xl font-bold">Your stories</h1>
+    <div className="mx-auto max-w-4xl px-4 py-12">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="font-serif text-4xl font-semibold sm:text-5xl">Your stories</h1>
         <div className="flex gap-2">
           <Link
             href="/analytics"
@@ -38,6 +52,17 @@ export function WriteDashboard() {
           </Link>
         </div>
       </div>
+
+      {stories.length > 0 ? (
+        <dl className="mt-8 grid grid-cols-2 gap-y-4 border-y border-stone-300 py-5 sm:grid-cols-4">
+          {totals.map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-sm text-stone-500">{label}</dt>
+              <dd className="font-serif text-3xl font-semibold">{value.toLocaleString()}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
 
       <div className="mt-8">
         {mine.loading ? (
@@ -57,14 +82,14 @@ export function WriteDashboard() {
             </Link>
           </div>
         ) : (
-          <ul className="divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white">
+          <ul className="space-y-3">
             {mine.data.stories.map((story) => (
               <li
                 key={story.id}
-                className="flex flex-wrap items-center justify-between gap-3 px-4 py-4"
+                className={`flex flex-wrap items-center justify-between gap-3 rounded-md border border-l-4 border-stone-200 bg-white px-5 py-4 ${SPINES[story.status]}`}
               >
                 <div>
-                  <p className="font-semibold">{story.title}</p>
+                  <p className="font-serif text-xl font-semibold">{story.title}</p>
                   <p className="mt-1 text-sm text-stone-500">
                     <span
                       className={`mr-2 rounded px-2 py-0.5 text-xs ${STATUS_STYLES[story.status]}`}
