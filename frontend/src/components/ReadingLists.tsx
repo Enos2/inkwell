@@ -46,8 +46,9 @@ export function MyLists() {
   if (!user) return <p className="p-8 text-center"><Link href="/login" className="underline">Sign in</Link> to make reading lists.</p>;
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-3xl font-bold">Reading lists</h1>
+    <div className="mx-auto max-w-3xl px-4 py-12">
+      <h1 className="font-serif text-4xl font-semibold sm:text-5xl">Reading lists</h1>
+      <p className="mt-3 text-stone-600">Group stories your way, and share a list with its address.</p>
       <form
         className="mt-6 flex gap-2"
         onSubmit={async (event) => {
@@ -60,15 +61,18 @@ export function MyLists() {
       </form>
       {(error ?? list.error) ? <p className="mt-3 text-red-700">{error ?? list.error}</p> : null}
       {list.data?.lists.length === 0 ? <p className="mt-6 text-stone-500">No lists yet.</p> : null}
-      <ul className="mt-6 space-y-3">
+      <ul className="mt-8 grid gap-4 sm:grid-cols-2">
         {list.data?.lists.map((item) => (
-          <li key={item.id} className="flex justify-between gap-3 rounded-xl border border-stone-200 bg-white p-4">
-            <Link href={`/lists/${item.id}`} className="font-semibold hover:underline">
-              {item.title} ({item._count.items})
+          <li key={item.id} className="flex flex-col rounded-md border border-b-4 border-stone-200 border-b-stone-900 bg-white p-5">
+            <Link href={`/lists/${item.id}`} className="font-serif text-2xl font-semibold hover:underline">
+              {item.title}
             </Link>
+            <p className="mb-4 mt-1 text-sm text-stone-500">
+              {item._count.items} {item._count.items === 1 ? "story" : "stories"}
+            </p>
             <button
               type="button"
-              className="ml-auto text-sm underline"
+              className="mt-auto self-start text-sm underline"
               onClick={() => {
                 const next = window.prompt("New name", item.title)?.trim();
                 if (next) change(`/lists/${item.id}`, "PATCH", { title: next });
@@ -78,7 +82,7 @@ export function MyLists() {
             </button>
             <button
               type="button"
-              className="text-sm text-red-700 underline"
+              className="mt-2 self-start text-sm text-red-700 underline"
               onClick={() => {
                 if (window.confirm(`Delete "${item.title}"?`)) change(`/lists/${item.id}`, "DELETE");
               }}
@@ -105,12 +109,12 @@ export function OneList() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
       <button type="button" className="text-sm underline" onClick={() => router.push("/lists")}>Your lists</button>
-      <h1 className="mt-2 text-3xl font-bold">{title}</h1>
+      <h1 className="mt-4 font-serif text-4xl font-semibold sm:text-5xl">{title}</h1>
       <p className="text-sm text-stone-500">A list by {owner}</p>
       <ShareButton title={title} />
       {error ? <p className="text-red-700">{error}</p> : null}
       {stories.length === 0 ? <p className="text-stone-500">No stories in this list yet.</p> : null}
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="mt-6 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
         {stories.map((story) => (
           <li key={story.id} className="flex flex-col gap-2">
             <StoryCard story={story} />

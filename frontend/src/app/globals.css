@@ -144,3 +144,15 @@ h2,
   outline: 2px solid #3b5bdb;
   outline-offset: 2px;
 }
+
+/* Page titles and form fields, the same on every page. Pages that still use the
+   older title classes pick up the newer size from here. */
+main h1.text-3xl.font-bold {
+  font-size: clamp(2.25rem, 5vw, 3rem);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+main :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="range"]):focus {
+  border-color: #3b5bdb;
+}

@@ -1,6 +1,7 @@
 // Project: Inkwell
 // Location: frontend/src/components/FeedView.tsx
-// Purpose: The newest published chapters from the writers you follow.
+// Purpose: The newest published chapters from the writers you follow, grouped by
+// the day they came out.
 
 "use client";
 
@@ -26,6 +27,16 @@ type Feed = {
 const PAGE_SIZE = 20;
 const button = "rounded-lg border border-stone-300 px-3 py-1.5 text-sm hover:bg-stone-100 disabled:opacity-50";
 
+// "Today", "Yesterday", or the date.
+function dayName(iso: string) {
+  const day = new Date(iso).toDateString();
+  const today = new Date();
+  if (day === today.toDateString()) return "Today";
+  today.setDate(today.getDate() - 1);
+  if (day === today.toDateString()) return "Yesterday";
+  return new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+}
+
 export function FeedView() {
   const { user, ready } = useAuth();
   const [page, setPage] = useState(1);
@@ -46,10 +57,15 @@ export function FeedView() {
 
   const { items, total, followingCount } = feed.data;
   const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const days = new Map<string, Feed["items"]>();
+  for (const item of items) {
+    const name = dayName(item.publishedAt);
+    days.set(name, [...(days.get(name) ?? []), item]);
+  }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-3xl font-bold">Following</h1>
+    <div className="mx-auto max-w-3xl px-4 py-12">
+      <h1 className="border-b border-stone-300 pb-5 font-serif text-4xl font-semibold sm:text-5xl">Following</h1>
       {items.length === 0 ? (
         <p className="mt-6 text-stone-600">
           {followingCount === 0
@@ -58,26 +74,29 @@ export function FeedView() {
           <Link href="/stories" className="underline">Browse stories</Link>
         </p>
       ) : (
-        <ul className="mt-6 space-y-3">
-          {items.map((item) => (
-            <li key={item.id} className="rounded-xl border border-stone-200 bg-white p-4">
-              <Link
-                href={`/stories/${item.story.slug}/chapters/${item.number}`}
-                className="font-semibold hover:underline"
-              >
-                {item.story.title}: {item.title}
-              </Link>
-              <p className="mt-1 text-sm text-stone-500">
-                Chapter {item.number} by{" "}
-                <Link href={`/writers/${item.story.author.username}`} className="hover:underline">
-                  {item.story.author.displayName}
-                </Link>{" "}
-                &middot; {timeAgo(item.publishedAt)}
-                {item.isMembersOnly ? " (members only)" : ""}
-              </p>
-            </li>
-          ))}
-        </ul>
+        [...days].map(([day, chapters]) => (
+          <section key={day} className="mt-8">
+            <h2 className="text-lg font-semibold text-stone-500">{day}</h2>
+            <ul className="mt-2 divide-y divide-stone-200">
+              {chapters.map((item) => (
+                <li key={item.id} className="py-4">
+                  <Link href={`/stories/${item.story.slug}/chapters/${item.number}`} className="font-serif text-xl font-semibold hover:underline">
+                    {item.title}
+                  </Link>
+                  <p className="mt-1 text-sm text-stone-500">
+                    Chapter {item.number} of{" "}
+                    <Link href={`/stories/${item.story.slug}`} className="underline">{item.story.title}</Link> by{" "}
+                    <Link href={`/writers/${item.story.author.username}`} className="hover:underline">
+                      {item.story.author.displayName}
+                    </Link>{" "}
+                    &middot; {timeAgo(item.publishedAt)}
+                    {item.isMembersOnly ? " (members only)" : ""}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
       )}
 
       {lastPage > 1 ? (
