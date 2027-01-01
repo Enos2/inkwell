@@ -110,6 +110,15 @@ export function StoryView() {
             </Link>
           ) : null}
 
+          {published.length > 1 ? (
+            <Link
+              href={`/stories/${details.slug}/chapters/${published[published.length - 1].number}`}
+              className="ml-3 mt-6 inline-block rounded-lg border border-stone-400 px-6 py-3 hover:bg-stone-100"
+            >
+              Latest chapter
+            </Link>
+          ) : null}
+
           <StoryActions story={details} />
           <div className="mt-3 text-xs text-stone-500">
             <ReportButton targetType="STORY" targetId={details.id} label="Report this story" />

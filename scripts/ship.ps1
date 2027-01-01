@@ -14,7 +14,14 @@ function Step($folder, $command) {
   if ($code -ne 0) { Write-Host "STOPPED: '$command' failed. Nothing was pushed." -ForegroundColor Red; exit 1 }
 }
 
-Step 'backend' 'npx prisma generate'
+# Prisma 8 works differently, and "npm audit fix --force" installs it
+$wanted = (Get-Content 'backend\package.json' -Raw | ConvertFrom-Json).devDependencies.prisma
+if ($wanted -notmatch '^\D*6\.') {
+  Write-Host "STOPPED: backend asks for Prisma $wanted. Run in backend: npm install --save-exact --save-dev prisma@6.19.3" -ForegroundColor Red
+  exit 1
+}
+
+Step 'backend' 'npm exec --no -- prisma generate'
 Step 'backend' 'npm run typecheck'
 Step 'backend' 'npm test'
 Step 'frontend' 'npm run lint'
