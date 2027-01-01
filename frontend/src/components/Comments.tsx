@@ -75,6 +75,11 @@ function CommentForm({
         value={body}
         onChange={(event) => setBody(event.target.value)}
         placeholder={placeholder}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && !busy) {
+            event.currentTarget.form?.requestSubmit();
+          }
+        }}
         className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm outline-none focus:border-stone-900"
       />
       <div className="flex gap-2">
