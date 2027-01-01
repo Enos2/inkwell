@@ -79,12 +79,13 @@ export function StoryView() {
               </span>
             ) : null}
             {details.tags.map((tag) => (
-              <span
+              <a
                 key={tag.slug}
-                className="rounded bg-stone-100 px-2 py-0.5 text-xs text-stone-600"
+                href={`/tags#${tag.slug}`}
+                className="rounded bg-stone-100 px-2 py-0.5 text-xs text-stone-600 hover:underline"
               >
                 {tag.name}
-              </span>
+              </a>
             ))}
           </div>
 
