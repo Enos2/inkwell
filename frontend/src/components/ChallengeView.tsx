@@ -61,13 +61,15 @@ export function ChallengeView() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
-      <h1 className="text-3xl font-bold">{challenge.title}</h1>
+    <div className="mx-auto max-w-4xl px-4 py-12">
+      <h1 className="font-serif text-4xl font-semibold sm:text-5xl">{challenge.title}</h1>
       <p className="mt-2 text-sm text-stone-500">
         {new Date(challenge.startsAt).toLocaleDateString()} to{" "}
         {new Date(challenge.endsAt).toLocaleDateString()}
       </p>
-      <p className="mt-4 whitespace-pre-line">{challenge.prompt}</p>
+      <blockquote className="mt-6 whitespace-pre-line border-l-4 border-stone-900 pl-5 font-serif text-xl leading-relaxed">
+        {challenge.prompt}
+      </blockquote>
 
       {canWrite && challenge.status === "active" ? (
         <div className="mt-6 flex flex-wrap gap-2">
@@ -98,11 +100,13 @@ export function ChallengeView() {
       ) : null}
       {error ? <p className="mt-3 text-red-700">{error}</p> : null}
 
-      <h2 className="mt-8 text-lg font-semibold">Entries</h2>
+      <h2 className="mt-12 border-b border-stone-300 pb-2 text-2xl font-semibold">
+        Entries ({entries.length})
+      </h2>
       {entries.length === 0 ? (
         <p className="mt-3 text-stone-500">No entries yet.</p>
       ) : (
-        <ul className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-3 grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
           {entries.map(({ story, isWinner }) => (
             <li key={story.id} className="flex flex-col gap-2">
               {isWinner ? (
