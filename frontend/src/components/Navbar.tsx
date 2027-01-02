@@ -29,27 +29,47 @@ export function Navbar() {
     { href: "/write", label: "Write", show: !!user },
   ].filter((link) => link.show);
 
-  const more = [
-    { href: "/search", label: "Search", show: true },
-    { href: "/tags", label: "Tags", show: true },
-    { href: "/lists", label: "Reading lists", show: !!user },
-    { href: "/challenges", label: "Challenges", show: true },
-    { href: "/coauthors", label: "Co-authors", show: canWrite },
-    { href: "/series", label: "Series", show: canWrite },
-    { href: "/analytics", label: "Analytics", show: canWrite },
-    { href: "/wallet", label: "Wallet", show: canWrite },
-    { href: "/profile", label: "Streaks and badges", show: !!user },
-    { href: "/connections", label: "Followers and following", show: !!user },
-    { href: "/invitations", label: "Invitations", show: !!user },
-    { href: "/reports", label: "My reports", show: !!user },
-    { href: "/blocked", label: "Blocked people", show: !!user },
-    { href: "/reading", label: "Continue reading", show: !!user },
-    { href: "/shared", label: "Stories I co-write", show: !!user },
-    { href: "/premium", label: "Premium", show: !!user },
-    { href: "/settings", label: "Settings", show: !!user },
-    { href: `/writers/${user?.username}`, label: "My public page", show: !!user },
-    { href: "/admin", label: "Admin", show: !!user && user.adminRank !== null },
-  ].filter((link) => link.show);
+  // Everything else, grouped so it can be scanned.
+  const groups = [
+    {
+      title: "Browse",
+      links: [
+        { href: "/search", label: "Search", show: true },
+        { href: "/tags", label: "Tags", show: true },
+        { href: "/challenges", label: "Challenges", show: true },
+        { href: "/lists", label: "Reading lists", show: !!user },
+        { href: "/reading", label: "Continue reading", show: !!user },
+        { href: "/profile", label: "Streaks and badges", show: !!user },
+      ],
+    },
+    {
+      title: "Writing",
+      links: [
+        { href: "/series", label: "Series", show: canWrite },
+        { href: "/coauthors", label: "Co-authors", show: canWrite },
+        { href: "/shared", label: "Shared stories", show: !!user },
+        { href: "/invitations", label: "Invitations", show: !!user },
+        { href: "/analytics", label: "Analytics", show: canWrite },
+        { href: "/wallet", label: "Wallet", show: canWrite },
+      ],
+    },
+    {
+      title: "You",
+      links: [
+        { href: `/writers/${user?.username}`, label: "My public page", show: !!user },
+        { href: "/connections", label: "Followers", show: !!user },
+        { href: "/premium", label: "Premium", show: !!user },
+        { href: "/settings", label: "Settings", show: !!user },
+        { href: "/blocked", label: "Blocked people", show: !!user },
+        { href: "/reports", label: "My reports", show: !!user },
+        { href: "/admin", label: "Admin", show: !!user && user.adminRank !== null },
+      ],
+    },
+  ]
+    .map((group) => ({ ...group, links: group.links.filter((link) => link.show) }))
+    .filter((group) => group.links.length > 0);
+
+  const item = "block rounded px-3 py-2 hover:bg-stone-100";
 
   async function handleLogout() {
     setOpen(false);
@@ -116,28 +136,40 @@ export function Navbar() {
       {open ? (
         <nav
           aria-label="Menu"
-          className="absolute right-0 top-full w-full border-b border-stone-200 bg-white p-2 text-sm shadow-lg sm:right-4 sm:w-56 sm:rounded-b-xl sm:border-x"
+          className="absolute right-0 top-full max-h-[calc(100dvh-4rem)] w-full overflow-y-auto border-b border-stone-200 bg-white p-3 text-sm shadow-lg sm:right-4 sm:w-[34rem] sm:rounded-b-xl sm:border-x"
         >
-          {main.map((link) => (
-            <Link key={link.href} href={link.href} onClick={() => setOpen(false)} className="block rounded px-3 py-2 hover:bg-stone-100 sm:hidden">
-              {link.label}
-            </Link>
-          ))}
-          <ThemeToggle />
-          {more.map((link) => (
-            <Link key={link.href} href={link.href} onClick={() => setOpen(false)} className="block rounded px-3 py-2 hover:bg-stone-100">
-              {link.label}
-            </Link>
-          ))}
-          {user ? (
-            <button type="button" onClick={handleLogout} className="block w-full rounded px-3 py-2 text-left hover:bg-stone-100">
-              Sign out
-            </button>
-          ) : (
-            <Link href="/register" onClick={() => setOpen(false)} className="block rounded px-3 py-2 hover:bg-stone-100 sm:hidden">
-              Create account
-            </Link>
-          )}
+          {/* The main links, which the top bar hides on phones */}
+          <div className="grid grid-cols-2 border-b border-stone-200 pb-2 font-semibold sm:hidden">
+            {main.map((link) => (
+              <Link key={link.href} href={link.href} onClick={() => setOpen(false)} className={item}>
+                {link.label}
+              </Link>
+            ))}
+          </div>
+          <div className="grid grid-cols-2 gap-x-2 sm:grid-cols-3">
+            {groups.map((group) => (
+              <div key={group.title} className="pt-3">
+                <p className="px-3 pb-1 font-serif text-base font-semibold text-stone-500">{group.title}</p>
+                {group.links.map((link) => (
+                  <Link key={link.href} href={link.href} onClick={() => setOpen(false)} className={item}>
+                    {link.label}
+                  </Link>
+                ))}
+              </div>
+            ))}
+          </div>
+          <div className="mt-3 grid grid-cols-2 border-t border-stone-200 pt-2">
+            <ThemeToggle />
+            {user ? (
+              <button type="button" onClick={handleLogout} className={`${item} w-full text-left`}>
+                Sign out
+              </button>
+            ) : (
+              <Link href="/register" onClick={() => setOpen(false)} className={item}>
+                Create account
+              </Link>
+            )}
+          </div>
         </nav>
       ) : null}
     </header>
