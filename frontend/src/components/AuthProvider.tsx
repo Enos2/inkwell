@@ -14,6 +14,7 @@ import {
   useEffect,
   useMemo,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { api } from "@/lib/api";
 import type { User } from "@/lib/types";
@@ -106,12 +107,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
+const never = () => () => {};
+
 export function useAuth(): AuthValue {
   const value = useContext(AuthContext);
   if (!value) {
     throw new Error("useAuth must be used inside the AuthProvider");
   }
-  return value;
+  // Parts of a page can start up after the login answer has arrived. Until each
+  // part has started, it must draw what the server drew: nobody known yet.
+  const started = useSyncExternalStore(never, () => true, () => false);
+  return started ? value : { ...value, user: null, permissions: [], ready: false };
 }
 
 // Location: frontend/src/components/AuthProvider.tsx
