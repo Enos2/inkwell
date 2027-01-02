@@ -167,3 +167,24 @@ main :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="
 main .text-stone-400 {
   color: var(--color-stone-500);
 }
+
+/* With the site in dark mode, a reading theme of "system" is dark too. Light and
+   sepia stay as the reader chose them. */
+:root[data-theme="dark"] .reader-system {
+  color-scheme: dark;
+  background: #1c1917;
+  color: #e7e5e4;
+  --color-white: #1c1917;
+  --color-stone-50: #0c0a09;
+  --color-stone-100: #292524;
+  --color-stone-200: #383432;
+  --color-stone-300: #57534e;
+  --color-stone-400: #78716c;
+  --color-stone-500: #a8a29e;
+  --color-stone-600: #d6d3d1;
+  --color-stone-700: #e7e5e4;
+  --color-stone-800: #d6d3d1;
+  --color-stone-900: #f5f5f4;
+  --color-red-700: #f87171;
+  --color-amber-700: #fbbf24;
+}
