@@ -162,3 +162,8 @@ main :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="
 :root[data-theme="dark"] [style*="background-color"] {
   --color-white: #ffffff;
 }
+
+/* The lightest grey is too faint for words; use the next shade for text. */
+main .text-stone-400 {
+  color: var(--color-stone-500);
+}
