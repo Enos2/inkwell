@@ -156,3 +156,9 @@ main h1.text-3xl.font-bold {
 main :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="range"]):focus {
   border-color: #3b5bdb;
 }
+
+/* Coloured covers, panels and initials set their own background, so white
+   lettering on them must stay white in dark mode. */
+:root[data-theme="dark"] [style*="background-color"] {
+  --color-white: #ffffff;
+}
